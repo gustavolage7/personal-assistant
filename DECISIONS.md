@@ -98,9 +98,16 @@ consequência. Decisões novas entram no topo de cada etapa.
   OAuth ou recuperação por e-mail), fluxo PKCE. A validação do ambiente e o build
   **recusam** chaves `sb_secret_` ou JWT `service_role` em variáveis `VITE_*`.
 
-### D13. Hospedagem estática (pendente de escolha)
-- `public/_redirects` (Netlify/Cloudflare Pages) faz o fallback de SPA. Se outro
-  host for escolhido, configurar o fallback equivalente (ex.: `vercel.json`).
+### D13. Hospedagem: Cloudflare Pages (decidido em 2026-12-04)
+- Requisito: custo zero e repositório **privado**. Cloudflare Pages grátis:
+  tráfego ilimitado, 500 builds/mês, aceita repo privado. Descartados: GitHub
+  Pages (exige repo público no plano grátis), Vercel Hobby (termos restritos a
+  uso não comercial), Netlify (limites menores; alternativa válida).
+- Fallback de SPA nativo do Pages; `public/_redirects` removido (o Pages
+  rejeita a regra `/* /index.html 200` como loop).
+- `public/_headers` com CSP restrita (`script-src 'self'`, `connect-src` só
+  Supabase), `frame-ancestors 'none'`, HSTS, `noindex`. Validada localmente
+  com o build de produção (login falho chega ao Supabase, sem violações).
 
 ## Etapa 3 — Login e primeiro acesso (2026-12-04)
 

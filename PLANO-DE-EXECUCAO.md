@@ -14,7 +14,7 @@
 | Etapa concluída mais recente | **Etapa 3 — Login, primeiro acesso, aviso do Beta e configurações básicas** ✅ |
 | Etapa em andamento | nenhuma |
 | Próxima etapa | **Etapa 4 — Agenda + notificações internas** — aguardando autorização |
-| Bloqueios | nenhum |
+| Bloqueios | P5 — usuário publicar no Cloudflare Pages antes da Etapa 4 |
 | Branch de trabalho | `main` contém as Etapas 1–3; a Etapa 4 começa em uma branch nova a partir da `main` |
 
 **Próxima ação concreta:** com a autorização da Etapa 4, implementar Agenda +
@@ -75,7 +75,7 @@ Legenda: ✅ concluída · 🔄 em andamento · ⏳ aguardando · ⬜ não inici
 | P2 | Desligar o cadastro público no Supabase | Etapa 2 (antes de criar contas) | ✅ feito (2026-12-04) — `/auth/v1/settings` confirma `disable_signup=true` |
 | P3 | Criar a chave secreta (secret key) em `secret.txt` na raiz | Etapa 2 | ✅ criado (protegido: `.gitignore`, `.dockerignore`, bloqueado no Vite, `chmod 600`) |
 | P4 | Mesclar as etapas na `main` | — | ✅ Etapas 1–3 mescladas (2026-12-04, fast-forward) |
-| P5 | Escolher hospedagem do frontend (o Supabase hospeda só banco/Auth/API; o site React precisa de um host estático: Cloudflare Pages / Netlify / Vercel, todos gratuitos) | Publicação para testadores | ⬜ (pode ficar para o final) |
+| P5 | Publicar no **Cloudflare Pages** (grátis, repo privado — D13). Projeto preparado (`public/_headers`); usuário segue `docs/DEPLOY-CLOUDFLARE.md` | Etapa 4 (usuário quer resolver antes) | 🔄 aguardando o usuário criar a conta e conectar |
 | P6 | Decidir se `docs/assistente_beta_9_etapas.zip` entra no repositório | — | ✅ não entra: conteúdo idêntico a `docs/assistente_beta_9_etapas/` (verificado); ignorado no `.gitignore` |
 | P7 | Renomear `.env` → `.env.local` | — | ⬜ opcional |
 | P8 | Aplicar a migration da Etapa 3 no remoto | Etapa 3 | ✅ aplicado (2026-12-04) |
@@ -209,6 +209,7 @@ CI no GitHub Actions.
 
 | Data | Etapa | O que foi feito | Onde parou |
 |---|---|---|---|
+| 2026-12-04 | P4/P5/P6 | `main` atualizada (Etapas 1–3); zip ignorado; hospedagem decidida: Cloudflare Pages; `_headers` com CSP validado no build de produção; guia `docs/DEPLOY-CLOUDFLARE.md` | Usuário seguindo o guia do Cloudflare |
 | 2026-12-04 | 3 | Migration de primeiro acesso + login, gate, aviso, configurações; migration aplicada; primeiro login real do superadmin verificado no banco | Etapa 3 concluída; aguardando autorização da Etapa 4 |
 | 2026-12-04 | 2 | Scripts admin (bootstrap, create-user, verify); superadmin criado pelo usuário; verificação final OK | Etapa 2 concluída; aguardando autorização da Etapa 3 |
 | 2026-12-04 | 2 (pré-requisitos) | Supabase CLI logada (conta pessoal) e projeto linkado; migrations aplicadas no remoto e verificadas; cadastro público desligado e verificado | Pronto para iniciar a Etapa 2 |

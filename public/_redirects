@@ -1,3 +1,0 @@
-# Fallback de SPA para hosts estáticos compatíveis (Netlify / Cloudflare Pages):
-# qualquer rota é servida pelo index.html e o React Router resolve no navegador.
-/*    /index.html   200

@@ -191,11 +191,15 @@ Regras de arquitetura (verificadas pelo ESLint):
 docker compose exec web npm run build    # gera dist/
 ```
 
-Publique `dist/` em um host estático. O arquivo `public/_redirects` (copiado
-para `dist/`) faz o fallback de SPA em Netlify e Cloudflare Pages: qualquer
-rota abre o `index.html` e o React Router resolve (deep link e reload funcionam).
-Configure no host as variáveis `VITE_SUPABASE_URL` e
-`VITE_SUPABASE_PUBLISHABLE_KEY` antes do build. A escolha do host está pendente.
+Hospedagem: **Cloudflare Pages** (plano gratuito, repositório privado). Passo a
+passo completo em [`docs/DEPLOY-CLOUDFLARE.md`](docs/DEPLOY-CLOUDFLARE.md).
+
+- Cada push na `main` publica automaticamente.
+- Fallback de SPA: nativo do Cloudflare Pages (sem `404.html`, qualquer rota
+  abre o `index.html`).
+- `public/_headers`: CSP e demais cabeçalhos de segurança.
+- No painel do Cloudflare só existem as variáveis **públicas**
+  `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
 ## CI
 
