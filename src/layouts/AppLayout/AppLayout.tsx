@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Outlet } from 'react-router';
 import { Badge, Button, Drawer, useToast } from '@/components/ui';
+import { NotificationBell } from '@/features/notifications/components/NotificationBell';
 import { paths } from '@/app/paths';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { OfflineBanner } from '@/features/system/components/OfflineBanner';
@@ -47,6 +48,7 @@ export function AppLayout() {
         </Link>
         <Badge tone="warning">Beta</Badge>
         <div className={styles.topbarActions}>
+          {status === 'authenticated' && <NotificationBell />}
           {status === 'authenticated' && (
             <Button variant="secondary" size="sm" loading={signingOut} onClick={handleSignOut}>
               Sair

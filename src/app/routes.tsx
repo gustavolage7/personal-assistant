@@ -7,6 +7,7 @@ import { AboutBetaPage } from "@/features/beta/AboutBetaPage";
 import { AgendaPage } from '@/features/agenda/pages/AgendaPage';
 import { EventDetailPage } from '@/features/agenda/pages/EventDetailPage';
 import { EditEventPage, NewEventPage } from '@/features/agenda/pages/EventFormPage';
+import { NotificationsPage } from '@/features/notifications/pages/NotificationsPage';
 import { FirstAccessPage } from "@/features/onboarding/pages/FirstAccessPage";
 import { SettingsPage } from "@/features/settings/pages/SettingsPage";
 import { ModulePlaceholderPage } from "@/features/system/pages/ModulePlaceholderPage";
@@ -68,10 +69,7 @@ export const appRoutes: RouteObject[] = [
                     path: paths.health,
                     element: <ModulePlaceholderPage moduleId="health" />,
                   },
-                  {
-                    path: paths.notifications,
-                    element: <ModulePlaceholderPage moduleId="notifications" />,
-                  },
+                  { path: paths.notifications, element: <NotificationsPage /> },
                   {
                     path: paths.feedback,
                     element: <ModulePlaceholderPage moduleId="feedback" />,

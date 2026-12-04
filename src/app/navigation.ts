@@ -68,7 +68,7 @@ export const mainNavigation: readonly NavItem[] = [
     id: 'notifications',
     to: paths.notifications,
     label: 'Notificações',
-    available: false,
+    available: true,
     stage: 4,
     description: 'Avisos internos do aplicativo, sem e-mail ou push.',
   },

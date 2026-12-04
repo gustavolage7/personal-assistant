@@ -56,6 +56,18 @@ Regras da Agenda: privado por padrão; `group` = membros ativos leem; `selected`
 o dono; somente o dono exclui e altera compartilhamento; requisitos herdam a
 permissão do evento; tudo exige `is_onboarded()`.
 
+## Migration da Etapa 4B
+
+| Arquivo | Conteúdo |
+|---|---|
+| `20261204150000_agenda_reminders.sql` | `agenda_reminder_preferences` (pessoais), `notifications` passa a aceitar `update(read_at)` do destinatário, motor `private.process_agenda_reminders()` e job `agenda-reminders` no **Supabase Cron** (a cada 5 min; criado só se `pg_cron` existir) |
+
+Motor: 1 notificação por (destinatário, evento, antecedência, horário do
+evento) via `dedupe_key` única; reexecutar não duplica; remarcar gera os
+lembretes do novo horário; cancelado/concluído/excluído ou sem acesso atual
+(ex-membro, conta bloqueada) não gera; janela de 1 dia evita lembretes
+atrasados. Conferir o job: Dashboard → Integrations → Cron → `agenda-reminders`.
+
 **Lição (RLS):** políticas de INSERT/UPDATE com `RETURNING` não podem buscar a
 própria linha pelo `id` numa função — ela ainda não é visível. Avaliar as
 colunas da linha diretamente (ver `agenda_events_select`).
@@ -130,11 +142,12 @@ Acesso via Data API (chave publishable + JWT do usuário). `service_role`
 | `group_invitations` | ✗ | convidado + owner/admin do grupo | ✗ |
 | `managed_profiles` | ✗ | responsável ativo + owner/admin do grupo | ✗ |
 | `managed_profile_guardians` | ✗ | o próprio vínculo + owner/admin do grupo | ✗ |
-| `notifications` | ✗ | só o destinatário, após o primeiro acesso | ✗ (Etapa 4) |
+| `notifications` | ✗ | só o destinatário, após o primeiro acesso | só `read_at` (marcar lida); criação só pelo motor |
 | `feedback_reports` | ✗ | só o autor, após o primeiro acesso | ✗ (tela de Feedback) |
 | `agenda_events` | ✗ | dono; membros ativos se `group`; concessão se `selected` | dono cria/exclui; dono ou concessão `edit` altera (só o dono muda compartilhamento) |
 | `agenda_requirements` | ✗ | quem lê o evento | quem edita o evento |
 | `agenda_event_shares` | ✗ | dono do evento e o próprio beneficiário | só o dono, para quem compartilha grupo ativo |
+| `agenda_reminder_preferences` | ✗ | só as próprias, em eventos que lê | só as próprias, em eventos que lê |
 | `admin_audit_log` | ✗ | ✗ | ✗ (append-only, até para service_role) |
 
 Regras transversais garantidas pelos testes:

@@ -12,9 +12,10 @@ export function createFakeAgenda(userId: string, initial: AgendaEvent[] = []) {
 
   const repo: AgendaRepository & { events: Map<string, AgendaEvent> } = {
     events,
-    list({ period, now, search, offset, limit }) {
+    list({ period, now, search, offset, limit, range }) {
       let items = [...events.values()];
-      if (period === 'upcoming') items = items.filter((e) => e.startsAt >= now);
+      if (range) items = items.filter((e) => e.startsAt >= range.from && e.startsAt < range.to);
+      else if (period === 'upcoming') items = items.filter((e) => e.startsAt >= now);
       if (period === 'past') items = items.filter((e) => e.startsAt < now);
       if (search) items = items.filter((e) => e.title.toLowerCase().includes(search.toLowerCase()));
       items.sort((a, b) => (period === 'past' ? -1 : 1) * (a.startsAt.getTime() - b.startsAt.getTime()));
@@ -39,6 +40,7 @@ export function createFakeAgenda(userId: string, initial: AgendaEvent[] = []) {
         visibility: existing?.visibility ?? 'private',
         isOwner: existing?.isOwner ?? true,
         canEdit: true,
+        myReminders: existing?.myReminders ?? [],
         updatedAt: new Date(),
       });
       return Promise.resolve(eventId);
@@ -59,6 +61,12 @@ export function createFakeAgenda(userId: string, initial: AgendaEvent[] = []) {
         }
       }
       return Promise.reject(new AppError('not_found'));
+    },
+    setReminder(eventId, minutes, enabled) {
+      const e = events.get(eventId);
+      if (!e) return Promise.reject(new AppError('forbidden'));
+      e.myReminders = enabled ? [...new Set([...e.myReminders, minutes])] : e.myReminders.filter((m) => m !== minutes);
+      return Promise.resolve();
     },
     remove(id) {
       const e = events.get(id);
@@ -88,6 +96,7 @@ export function makeEvent(overrides: Partial<AgendaEvent> = {}): AgendaEvent {
     requirements: [],
     isOwner: true,
     canEdit: true,
+    myReminders: [],
     updatedAt: new Date(),
     ...overrides,
   };

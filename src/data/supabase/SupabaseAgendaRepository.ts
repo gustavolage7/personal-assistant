@@ -14,7 +14,8 @@ const SELECT = `
   id, owner_user_id, title, description, location, starts_at, ends_at, all_day, timezone,
   reason, status, kind, visibility, updated_at,
   agenda_requirements (id, text, quantity, unit, required, fulfilled_at, sort_order),
-  agenda_event_shares (user_id, permission)
+  agenda_event_shares (user_id, permission),
+  agenda_reminder_preferences (offset_minutes, enabled)
 `;
 
 interface EventRow {
@@ -42,6 +43,8 @@ interface EventRow {
     sort_order: number;
   }[];
   agenda_event_shares: { user_id: string; permission: 'read' | 'edit' }[];
+  /** RLS devolve somente as preferências do próprio usuário. */
+  agenda_reminder_preferences: { offset_minutes: number; enabled: boolean }[];
 }
 
 function toEvent(row: EventRow, userId: string): AgendaEvent {
@@ -75,6 +78,7 @@ function toEvent(row: EventRow, userId: string): AgendaEvent {
       isOwner ||
       (row.visibility === 'selected' &&
         row.agenda_event_shares.some((s) => s.user_id === userId && s.permission === 'edit')),
+    myReminders: row.agenda_reminder_preferences.filter((r) => r.enabled).map((r) => r.offset_minutes),
     updatedAt: new Date(row.updated_at),
   };
 }
@@ -102,13 +106,18 @@ export class SupabaseAgendaRepository implements AgendaRepository {
     const userId = await this.userId();
     let query = this.client.from('agenda_events').select(SELECT);
     const now = params.now.toISOString();
-    if (params.period === 'upcoming') query = query.gte('starts_at', now);
-    if (params.period === 'past') query = query.lt('starts_at', now);
+    if (params.range) {
+      query = query.gte('starts_at', params.range.from.toISOString()).lt('starts_at', params.range.to.toISOString());
+    } else if (params.period === 'upcoming') {
+      query = query.gte('starts_at', now);
+    } else if (params.period === 'past') {
+      query = query.lt('starts_at', now);
+    }
     const search = params.search?.trim();
     if (search) query = query.ilike('title', likePattern(search));
 
     const { data, error } = await query
-      .order('starts_at', { ascending: params.period !== 'past' })
+      .order('starts_at', { ascending: params.range !== undefined || params.period !== 'past' })
       .order('id')
       .range(params.offset, params.offset + params.limit); // 1 a mais para saber se há próxima página
     if (error) throw fromPostgrestError(error);
@@ -181,5 +190,24 @@ export class SupabaseAgendaRepository implements AgendaRepository {
     const { data, error } = await this.client.from('agenda_events').delete().eq('id', id).select('id');
     if (error) throw fromPostgrestError(error);
     if (!data?.length) throw new AppError('forbidden');
+  }
+
+  async setReminder(eventId: string, offsetMinutes: number, enabled: boolean): Promise<void> {
+    if (enabled) {
+      const { error } = await this.client
+        .from('agenda_reminder_preferences')
+        .upsert({ event_id: eventId, offset_minutes: offsetMinutes, enabled: true }, {
+          onConflict: 'event_id,recipient_user_id,offset_minutes',
+          ignoreDuplicates: true,
+        });
+      if (error) throw fromPostgrestError(error);
+      return;
+    }
+    const { error } = await this.client
+      .from('agenda_reminder_preferences')
+      .delete()
+      .eq('event_id', eventId)
+      .eq('offset_minutes', offsetMinutes);
+    if (error) throw fromPostgrestError(error);
   }
 }

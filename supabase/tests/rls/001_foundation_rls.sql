@@ -90,7 +90,8 @@ select tests.is(
     where grantee = 'authenticated' and table_schema = 'public'
       and privilege_type in ('INSERT', 'DELETE', 'TRUNCATE')
       -- Tabelas de módulos liberadas explicitamente (cada uma com testes próprios).
-      and table_name not in ('agenda_events', 'agenda_requirements', 'agenda_event_shares')),
+      and table_name not in ('agenda_events', 'agenda_requirements', 'agenda_event_shares',
+                             'agenda_reminder_preferences')),
   0, 'authenticated só insere/exclui nas tabelas de módulo autorizadas');
 select tests.is(
   (select count(*) from information_schema.role_table_grants
@@ -276,8 +277,8 @@ select tests.is((select count(*) from public.group_invitations), 0, 'B (membro c
 select tests.is((select count(*) from public.notifications), 1, 'B vê somente a própria notificação');
 select tests.is((select count(*) from public.feedback_reports), 1, 'B vê o próprio feedback');
 select tests.throws(
-  $$update public.notifications set read_at = now()$$,
-  'B não altera notificações nesta etapa');
+  $$update public.notifications set title = 'alterado'$$,
+  'B não altera o conteúdo de notificações (só read_at, Etapa 4B)');
 
 select tests.ok(
   not private.can_read_shared_record('00000000-0000-4000-8000-00000000000a', 'private',

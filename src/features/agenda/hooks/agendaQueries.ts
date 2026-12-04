@@ -90,3 +90,25 @@ export function useDeleteAgendaEvent() {
     onSuccess: invalidate,
   });
 }
+
+export function useSetReminder() {
+  const { agenda } = useRepositories();
+  const invalidate = useInvalidateAgenda();
+  return useMutation({
+    mutationFn: ({ eventId, minutes, enabled }: { eventId: string; minutes: number; enabled: boolean }) =>
+      agenda.setReminder(eventId, minutes, enabled),
+    onSettled: invalidate,
+  });
+}
+
+/** Eventos de um intervalo (visão de calendário). */
+export function useAgendaRange(range: { from: Date; to: Date }) {
+  const { agenda } = useRepositories();
+  const { session } = useAuth();
+  return useQuery({
+    queryKey: agendaKeys.list(session?.userId, { from: range.from.toISOString(), to: range.to.toISOString() }),
+    queryFn: () => agenda.list({ period: 'all', now: range.from, range, offset: 0, limit: 500 }),
+    placeholderData: keepPreviousData,
+    enabled: Boolean(session),
+  });
+}

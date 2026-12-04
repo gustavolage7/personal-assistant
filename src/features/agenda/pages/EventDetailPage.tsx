@@ -17,6 +17,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { formatDate, formatDateTime, formatTime } from '@/lib/datetime';
 import { getUserMessage } from '@/lib/errors';
 import { AgendaStatusBadge } from '../components/AgendaStatusBadge';
+import { ReminderSettings } from '../components/ReminderSettings';
 import {
   useAgendaEvent,
   useDeleteAgendaEvent,
@@ -126,6 +127,8 @@ export function EventDetailPage() {
             <p className={styles.preserveLines}>{event.reason}</p>
           </Card>
         )}
+
+        <ReminderSettings event={event} />
 
         {event.canEdit && (
           <div className={styles.actions}>

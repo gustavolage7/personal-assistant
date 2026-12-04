@@ -7,6 +7,8 @@ export interface AgendaListParams {
   /** Início de "hoje" (UTC) para separar próximos/passados. */
   now: Date;
   search?: string;
+  /** Intervalo explícito (visão de calendário); ignora `period` quando informado. */
+  range?: { from: Date; to: Date };
   offset: number;
   limit: number;
 }
@@ -28,4 +30,6 @@ export interface AgendaRepository {
   setLifecycle(id: string, lifecycle: AgendaLifecycle): Promise<void>;
   setRequirementFulfilled(requirementId: string, fulfilled: boolean): Promise<void>;
   remove(id: string): Promise<void>;
+  /** Liga/desliga um lembrete PESSOAL (do usuário atual) para o evento. */
+  setReminder(eventId: string, offsetMinutes: number, enabled: boolean): Promise<void>;
 }

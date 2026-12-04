@@ -148,6 +148,18 @@ consequência. Decisões novas entram no topo de cada etapa.
 - Filtro por estado é aplicado no cliente sobre as páginas carregadas (o
   estado depende dos requisitos); período e busca são no servidor.
 
+### D18. Lembretes e notificações (Etapa 4B)
+- Motor em SQL (`private.process_agenda_reminders`) agendado no Supabase Cron
+  (pg_cron, plano gratuito) a cada 5 min — sem Edge Function, sem navegador.
+  Precisão de até 5 min.
+- Deduplicação pela própria `notifications` (`unique(recipient, dedupe_key)`,
+  chave inclui o horário do evento): é o "ledger" de processamento.
+- Notificações já geradas permanecem como histórico; abrir a origem revalida o
+  acesso (registro excluído/sem permissão → mensagem neutra).
+- Antecedências oferecidas: 7d, 4d, 1d, 1h, no horário (o banco aceita 0–30 dias).
+- Sino atualiza a cada 60 s e ao voltar para a aba (sem Realtime, para poupar
+  o plano gratuito).
+
 ### Inconsistências encontradas nos documentos
 - O pedido menciona `.env.local`; o projeto tinha `.env`. O Vite lê ambos
   (`.env.local` tem prioridade). O Docker Compose lê apenas `.env` para suas

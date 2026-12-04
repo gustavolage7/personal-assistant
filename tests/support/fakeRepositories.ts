@@ -9,6 +9,7 @@ import type { BetaNotice } from '@/domain/onboarding';
 import type { Profile } from '@/domain/profile';
 import { AppError } from '@/lib/errors';
 import { createFakeAgenda } from './fakeAgenda';
+import { createFakeNotifications } from './fakeNotifications';
 
 export const fakeSession: AuthSession = {
   userId: '00000000-0000-4000-8000-00000000000a',
@@ -143,6 +144,7 @@ export function createFakeRepositories(
     auth: createFakeAuth(fakeSession, server),
     account: createFakeAccount(server),
     agenda: createFakeAgenda(fakeSession.userId),
+    notifications: createFakeNotifications(),
     systemStatus: onlineStatus,
     ...overrides,
   };

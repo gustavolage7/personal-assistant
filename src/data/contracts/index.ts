@@ -1,11 +1,13 @@
 import type { AccountRepository } from './AccountRepository';
 import type { AgendaRepository } from './AgendaRepository';
 import type { AuthRepository } from './AuthRepository';
+import type { NotificationRepository } from './NotificationRepository';
 import type { SystemStatusRepository } from './SystemStatusRepository';
 
 export type { AccountRepository, ProfileChanges } from './AccountRepository';
 export type { AgendaListParams, AgendaPage, AgendaPeriod, AgendaRepository } from './AgendaRepository';
 export type { AuthRepository } from './AuthRepository';
+export type { NotificationPage, NotificationRepository } from './NotificationRepository';
 export type { SystemStatus, SystemStatusRepository } from './SystemStatusRepository';
 
 /**
@@ -16,5 +18,6 @@ export interface Repositories {
   auth: AuthRepository;
   account: AccountRepository;
   agenda: AgendaRepository;
+  notifications: NotificationRepository;
   systemStatus: SystemStatusRepository;
 }

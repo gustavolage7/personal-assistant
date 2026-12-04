@@ -33,6 +33,8 @@ export interface AgendaEvent {
   /** Calculado no servidor/adaptador para o usuário atual. */
   isOwner: boolean;
   canEdit: boolean;
+  /** Antecedências (minutos) dos lembretes do usuário atual. */
+  myReminders: number[];
   updatedAt: Date;
 }
 

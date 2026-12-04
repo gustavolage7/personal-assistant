@@ -17,6 +17,7 @@ import {
   type FakeServer,
 } from '../support/fakeRepositories';
 import { createFakeAgenda } from '../support/fakeAgenda';
+import { createFakeNotifications } from '../support/fakeNotifications';
 
 function setup(path: string, server: FakeServer, session = fakeSession as typeof fakeSession | null) {
   const auth = createFakeAuth(session, server);
@@ -24,6 +25,7 @@ function setup(path: string, server: FakeServer, session = fakeSession as typeof
     auth,
     account: createFakeAccount(server),
     agenda: createFakeAgenda(fakeSession.userId),
+    notifications: createFakeNotifications(),
     systemStatus: onlineStatus,
   };
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
