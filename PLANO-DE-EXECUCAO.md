@@ -12,9 +12,9 @@
 |---|---|
 | Última atualização | 2026-12-04 |
 | Etapa concluída mais recente | **Etapa 3 — Login, primeiro acesso, aviso do Beta e configurações básicas** ✅ |
-| Etapa em andamento | **Etapa 4 — Agenda + notificações internas** 🔄 (4A pronta no código; falta aplicar a migration e validar) |
+| Etapa em andamento | **Etapa 4 — Agenda + notificações internas** 🔄 (4A publicada; validação do usuário em andamento) |
 | Próxima etapa | 4B — lembretes, rotina de notificações (Supabase Cron), central de notificações, calendário |
-| Bloqueios | P9 — usuário aplicar `20261204140000_agenda.sql`; só então mesclar na `main` (o site publicado depende da migration) |
+| Bloqueios | nenhum |
 | Branch de trabalho | `etapa-4-agenda` (a `main` tem Etapas 1–3 e está publicada no Cloudflare) |
 
 **Próxima ação concreta:** usuário roda `npx supabase db push --remote` (P9) e
@@ -79,7 +79,7 @@ Legenda: ✅ concluída · 🔄 em andamento · ⏳ aguardando · ⬜ não inici
 | P6 | Decidir se `docs/assistente_beta_9_etapas.zip` entra no repositório | — | ✅ não entra: conteúdo idêntico a `docs/assistente_beta_9_etapas/` (verificado); ignorado no `.gitignore` |
 | P7 | Renomear `.env` → `.env.local` | — | ⬜ opcional |
 | P8 | Aplicar a migration da Etapa 3 no remoto | Etapa 3 | ✅ aplicado (2026-12-04) |
-| P9 | Aplicar a migration da Etapa 4A (`npx supabase db push --remote`) | merge da 4A | ⬜ pendente |
+| P9 | Aplicar a migration da Etapa 4A | merge da 4A | ✅ aplicado (2026-12-04) — 3 tabelas existem e recusam anon |
 
 ### Guia P1 — aplicar as migrations (≈10 min, no seu terminal)
 
