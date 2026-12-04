@@ -48,7 +48,7 @@ consequência. Decisões novas entram no topo de cada etapa.
   migrations revogam o necessário. Não sobe a stack Supabase local (pesada).
 - **Consequência:** testes rápidos (local e CI). Diferenças finas do Supabase
   real (ex.: extensões, roles internas) só aparecem ao aplicar no remoto:
-  rodar `supabase db push --dry-run` antes.
+  rodar `supabase db push --remote --dry-run` antes.
 
 ### D7. Docker de desenvolvimento
 - **Decisão:** Node 24 LTS (`bookworm-slim`, glibc), código via bind mount,

@@ -49,8 +49,8 @@ Database) e o *project ref* (parte da URL `https://<ref>.supabase.co`).
 ```bash
 npx supabase login                         # abre o navegador para autenticar a CLI
 npx supabase link --project-ref <ref>      # pede a senha do banco
-npx supabase db push --dry-run             # mostra o que será aplicado
-npx supabase db push                       # aplica as migrations pendentes
+npx supabase db push --remote --dry-run    # mostra o que será aplicado (--remote = nuvem)
+npx supabase db push --remote              # aplica as migrations pendentes
 ```
 
 A CLI registra as migrations aplicadas em `supabase_migrations.schema_migrations`.

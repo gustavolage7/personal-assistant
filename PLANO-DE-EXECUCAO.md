@@ -14,11 +14,12 @@
 | Etapa concluída mais recente | **Etapa 1 — Fundação e arquitetura** ✅ |
 | Etapa em andamento | nenhuma |
 | Próxima etapa | **Etapa 2 — Usuário inicial (superadmin)** — aguardando autorização |
-| Bloqueios para a próxima etapa | P1 (aplicar migrations) e P2 (desligar cadastro público) — ver “Pendências manuais” |
+| Bloqueios para a próxima etapa | nenhum — falta apenas a autorização do usuário |
 | Branch de trabalho | `etapa-1-fundacao` (enviada ao GitHub; ainda não mesclada na `main`) |
 
-**Próxima ação concreta:** o usuário executa P1 e P2 (guias abaixo) e autoriza
-a Etapa 2. Então: implementar o script de bootstrap (subetapas 2.3 a 2.6).
+**Próxima ação concreta:** com a autorização da Etapa 2, implementar o script
+de bootstrap (subetapas 2.3 a 2.7). E-mail do superadmin informado pelo usuário:
+`gustavolage7@gmail.com`.
 
 ---
 
@@ -70,8 +71,8 @@ Legenda: ✅ concluída · 🔄 em andamento · ⏳ aguardando · ⬜ não inici
 
 | ID | Pendência | Bloqueia | Status |
 |---|---|---|---|
-| P1 | Aplicar as migrations da Etapa 1 no Supabase remoto | Etapa 2 | ⬜ |
-| P2 | Desligar o cadastro público no Supabase | Etapa 2 (antes de criar contas) | ⬜ |
+| P1 | Aplicar as migrations da Etapa 1 no Supabase remoto | Etapa 2 | ✅ aplicado (2026-12-04) — verificado: anon recebe 42501 nas 12 tabelas |
+| P2 | Desligar o cadastro público no Supabase | Etapa 2 (antes de criar contas) | ✅ feito (2026-12-04) — `/auth/v1/settings` confirma `disable_signup=true` |
 | P3 | Criar a chave secreta (secret key) em `secret.txt` na raiz | Etapa 2 | ✅ criado (protegido: `.gitignore`, `.dockerignore`, bloqueado no Vite, `chmod 600`) |
 | P4 | Mesclar a branch `etapa-1-fundacao` na `main` | — (recomendado) | ⬜ |
 | P5 | Escolher hospedagem estática (Netlify / Cloudflare Pages / outra) | Publicação | ⬜ (pode ficar para o final) |
@@ -89,8 +90,8 @@ No terminal, na pasta do projeto:
 ```bash
 npx supabase login                       # abre o navegador para autorizar
 npx supabase link --project-ref <ref>    # pede a senha do banco
-npx supabase db push --dry-run           # só mostra; deve listar 4 migrations
-npx supabase db push                     # aplica
+npx supabase db push --remote --dry-run  # só mostra; deve listar 4 migrations
+npx supabase db push --remote           # aplica no projeto da nuvem
 ```
 Depois, no Dashboard › *Table Editor*, as 12 tabelas devem aparecer com **RLS enabled**.
 Se algo falhar, cole a mensagem de erro na conversa (nunca a senha).
@@ -127,8 +128,8 @@ arquitetura com contratos (`src/data/contracts`) e adaptadores Supabase isolados
 CI no GitHub Actions.
 
 ### Etapa 2 — Usuário inicial superadministrador
-- [ ] 2.1 (usuário) P1 — migrations aplicadas no remoto
-- [ ] 2.2 (usuário) P2 — cadastro público desligado
+- [x] 2.1 (usuário) P1 — migrations aplicadas no remoto (`npx supabase db push --remote`)
+- [x] 2.2 (usuário) P2 — cadastro público desligado (teste automático pendente em 2.4)
 - [ ] 2.3 Script `scripts/bootstrap-admin` (roda no host/contêiner, nunca no navegador):
       lê URL do `.env` e a chave de `secret.txt`; cria usuário via Admin API com
       `email_confirm: true`; gera senha forte e exibe uma vez; cria `profiles`
@@ -186,4 +187,5 @@ CI no GitHub Actions.
 
 | Data | Etapa | O que foi feito | Onde parou |
 |---|---|---|---|
+| 2026-12-04 | 2 (pré-requisitos) | Supabase CLI logada (conta pessoal) e projeto linkado; migrations aplicadas no remoto e verificadas; cadastro público desligado e verificado | Pronto para iniciar a Etapa 2 |
 | 2026-12-04 | 1 | Configuração Git/SSH pessoal; Etapa 1 completa; correção de exposição do `secret.txt` pelo dev server (bloqueado + porta só em localhost); este plano criado; commit e push | Etapa 1 concluída; aguardando P1/P2 e autorização da Etapa 2 |
