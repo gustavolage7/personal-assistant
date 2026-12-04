@@ -1,0 +1,24 @@
+# Dependências e artefatos
+node_modules
+dist
+coverage
+.vite
+
+# Credenciais e variáveis de ambiente (nunca entram na imagem)
+.env
+.env.*
+!.env.example
+secret.txt
+*.secret
+
+# Git, documentação e banco (não são necessários na imagem do frontend)
+.git
+.github
+docs
+supabase
+
+# Editor / SO
+.vscode
+.idea
+.DS_Store
+*.log

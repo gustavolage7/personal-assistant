@@ -1,0 +1,66 @@
+.layout {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.sectionTitle {
+  margin-bottom: var(--space-4);
+  font-size: var(--font-size-xl);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.moduleCard {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  height: 100%;
+}
+
+.moduleCard:focus-within {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.moduleHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.moduleTitle {
+  font-size: var(--font-size-lg);
+}
+
+/* Cartão inteiro clicável, mantendo um único link acessível. */
+.moduleLink {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.moduleLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.moduleLink:focus-visible {
+  outline: none;
+}
+
+.moduleCard:hover {
+  border-color: var(--color-primary);
+}
+
+.moduleText {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}

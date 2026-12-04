@@ -6,6 +6,11 @@ yarn-debug.log*
 yarn-error.log*
 lerna-debug.log*
 
+# env
+.env
+.env.*
+!.env.example
+
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
@@ -155,3 +160,23 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# --- Personal Assistant ---
+# Variáveis de ambiente locais (credenciais). Somente .env.example é versionado.
+.env.local
+.env.*.local
+# Chave secreta do Supabase (somente scripts de operação; NUNCA no frontend)
+secret.txt
+*.secret
+# Supabase CLI (estado local)
+supabase/.branches
+supabase/.temp
+# Backups e exportações do banco: NUNCA no repositório
+backups/
+*.dump
+*.backup
+# Editores / SO
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store

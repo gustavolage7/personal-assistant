@@ -1,0 +1,57 @@
+name: personal-assistant
+
+services:
+  # Frontend React + Vite com hot reload.
+  # Acesse em http://localhost:${WEB_PORT:-5180}
+  web:
+    build:
+      context: .
+      target: dev
+    image: personal-assistant-web:dev
+    init: true
+    # Usuário do processo no contêiner. No Docker Desktop, o bind mount aparece
+    # como root dentro do contêiner e os arquivos criados por root pertencem ao
+    # seu usuário no host — por isso o padrão é root. No Docker Engine nativo
+    # (Linux sem Desktop), defina DEV_CONTAINER_USER=node no arquivo .env se o
+    # seu UID for 1000, para não criar arquivos de root (ver README).
+    user: ${DEV_CONTAINER_USER:-root}
+    ports:
+      # Somente localhost: o dev server não fica acessível a outros dispositivos da rede.
+      - "127.0.0.1:${WEB_PORT:-5180}:5173"
+    environment:
+      # "true" ativa polling no watcher do Vite, caso o sistema de arquivos
+      # montado não propague eventos de alteração para o contêiner.
+      DEV_WATCH_POLLING: ${DEV_WATCH_POLLING:-false}
+    volumes:
+      # Código-fonte e arquivos .env/.env.local (lidos pelo Vite em /app).
+      - .:/app
+      # Dependências isoladas no contêiner (não usa o node_modules do host).
+      - node_modules:/app/node_modules
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  # Postgres descartável SOMENTE para testar migrations e políticas RLS
+  # (npm run test:db). Não é o banco da aplicação: o Supabase roda na nuvem.
+  # Só sobe com o profile "test"; dados ficam em memória (tmpfs).
+  supabase-test-db:
+    profiles: ["test"]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres-local-test-only
+      POSTGRES_DB: postgres
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ./supabase:/supabase:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  node_modules:

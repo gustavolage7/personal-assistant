@@ -1,0 +1,57 @@
+import type { RouteObject } from 'react-router';
+import { AppLayout } from '@/layouts/AppLayout/AppLayout';
+import { AuthLayout } from '@/layouts/AuthLayout/AuthLayout';
+import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { DashboardPage } from '@/features/dashboard/DashboardPage';
+import { AboutBetaPage } from '@/features/beta/AboutBetaPage';
+import { ModulePlaceholderPage } from '@/features/system/pages/ModulePlaceholderPage';
+import { NotFoundPage } from '@/features/system/pages/NotFoundPage';
+import { RouteErrorPage } from '@/features/system/pages/RouteErrorPage';
+import { PublicOnlyRoute } from './guards/PublicOnlyRoute';
+import { RequireAuth } from './guards/RequireAuth';
+import { paths } from './paths';
+
+/**
+ * Árvore de rotas. Exportada separadamente do roteador para permitir testes
+ * com `createMemoryRouter`. Quando os módulos forem implementados, cada
+ * placeholder é trocado pela rota da feature (preferencialmente com `lazy`).
+ */
+export const appRoutes: RouteObject[] = [
+  {
+    errorElement: <RouteErrorPage />,
+    children: [
+      {
+        element: <PublicOnlyRoute />,
+        children: [
+          {
+            element: <AuthLayout />,
+            children: [{ path: paths.login, element: <LoginPage /> }],
+          },
+        ],
+      },
+      {
+        element: <RequireAuth />,
+        children: [
+          {
+            element: <AppLayout />,
+            children: [
+              { index: true, element: <DashboardPage /> },
+              { path: paths.agenda, element: <ModulePlaceholderPage moduleId="agenda" /> },
+              { path: paths.finance, element: <ModulePlaceholderPage moduleId="finance" /> },
+              { path: paths.shopping, element: <ModulePlaceholderPage moduleId="shopping" /> },
+              { path: paths.health, element: <ModulePlaceholderPage moduleId="health" /> },
+              {
+                path: paths.notifications,
+                element: <ModulePlaceholderPage moduleId="notifications" />,
+              },
+              { path: paths.feedback, element: <ModulePlaceholderPage moduleId="feedback" /> },
+              { path: paths.settings, element: <ModulePlaceholderPage moduleId="settings" /> },
+              { path: paths.aboutBeta, element: <AboutBetaPage /> },
+            ],
+          },
+        ],
+      },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+];
