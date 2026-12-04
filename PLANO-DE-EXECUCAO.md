@@ -11,16 +11,16 @@
 | Campo | Valor |
 |---|---|
 | Última atualização | 2026-12-04 |
-| Etapa concluída mais recente | **Etapa 1 — Fundação e arquitetura** ✅ |
-| Etapa em andamento | **Etapa 2** — script pronto; aguardando o usuário executar (2.5) |
-| Próxima etapa | Etapa 3 — Login e primeiro acesso (após concluir a 2) |
-| Bloqueios para a próxima etapa | usuário rodar o bootstrap no próprio terminal |
-| Branch de trabalho | `etapa-2-superadmin` (criada a partir de `etapa-1-fundacao`; nenhuma mesclada na `main` ainda) |
+| Etapa concluída mais recente | **Etapa 2 — Usuário inicial superadministrador** ✅ |
+| Etapa em andamento | nenhuma |
+| Próxima etapa | **Etapa 3 — Login, primeiro acesso, aviso do Beta e configurações básicas** — aguardando autorização |
+| Bloqueios para a próxima etapa | nenhum |
+| Branch de trabalho | `etapa-2-superadmin` (contém a Etapa 1; nenhuma branch mesclada na `main` ainda — ver P4) |
 
-**Próxima ação concreta:** o usuário executa no PRÓPRIO terminal (a senha não
-deve passar pelo chat):
-`docker compose exec web npm run admin:bootstrap -- --email gustavolage7@gmail.com --name "Gustavo Lage"`
-Depois: Claude verifica (reexecução idempotente, perfil, auditoria), relatório, commit (2.7).
+**Próxima ação concreta:** com a autorização da Etapa 3, implementar login,
+gate de primeiro acesso (aviso versionado + troca obrigatória da senha
+provisória) e configurações básicas. O superadmin `gustavolage7@gmail.com`
+(ID `1888260f-0114-4591-bfc5-f20493636407`) será a primeira conta a testar o fluxo.
 
 ---
 
@@ -55,8 +55,8 @@ Depois: Claude verifica (reexecução idempotente, perfil, auditoria), relatóri
 | # | Etapa | Status | Branch / commit |
 |---|---|---|---|
 | 1 | Fundação e arquitetura | ✅ concluída (2026-12-04) | `etapa-1-fundacao` |
-| 2 | Usuário inicial superadministrador | 🔄 em andamento | `etapa-2-superadmin` |
-| 3 | Login, primeiro acesso, aviso do Beta, configurações básicas | ⬜ não iniciada | — |
+| 2 | Usuário inicial superadministrador | ✅ concluída (2026-12-04) | `etapa-2-superadmin` |
+| 3 | Login, primeiro acesso, aviso do Beta, configurações básicas | ⏳ aguardando autorização | — |
 | 4 | Agenda + notificações internas | ⬜ não iniciada | — |
 | 5 | Financeiro | ⬜ não iniciada | — |
 | 6 | Compras | ⬜ não iniciada | — |
@@ -138,10 +138,13 @@ CI no GitHub Actions.
       `admin_audit_log` sem segredos; **idempotente** (reexecução não duplica nem
       redefine senha sem flag explícita)
 - [x] 2.4 Testes: 18 unitários (idempotência, compensação, senha, secret) + `npm run admin:verify`
-      no remoto (cadastro anônimo → 422 signup_disabled). Pendente: reexecução real após 2.5
-- [ ] 2.5 (usuário) executar o script no próprio terminal com o e-mail escolhido
+      no remoto (cadastro anônimo → 422 signup_disabled). Reexecução real: "nada a fazer";
+      segundo admin recusado; banco: 1 conta confirmada, perfil com must_change_password=true,
+      1 superadmin, 1 registro de auditoria sem segredos
+- [x] 2.5 (usuário) superadmin criado (ID `1888260f-…6407`); senha provisória guardada pelo usuário
 - [x] 2.6 `scripts/admin/create-user.ts` + seção "Operação do Beta" no README
-- [ ] 2.7 Relatório + commit + push + atualizar este arquivo
+- [x] 2.7 Relatório + commit + push + atualizar este arquivo
+- [ ] (Etapa 3) confirmar que o superadmin consegue logar e é reconhecido no servidor
 
 ### Etapa 3 — Login, primeiro acesso, aviso do Beta, configurações básicas
 - [ ] Publicar texto v1 do aviso (`beta_notice_versions`) via migration
@@ -188,5 +191,6 @@ CI no GitHub Actions.
 
 | Data | Etapa | O que foi feito | Onde parou |
 |---|---|---|---|
+| 2026-12-04 | 2 | Scripts admin (bootstrap, create-user, verify); superadmin criado pelo usuário; verificação final OK | Etapa 2 concluída; aguardando autorização da Etapa 3 |
 | 2026-12-04 | 2 (pré-requisitos) | Supabase CLI logada (conta pessoal) e projeto linkado; migrations aplicadas no remoto e verificadas; cadastro público desligado e verificado | Pronto para iniciar a Etapa 2 |
 | 2026-12-04 | 1 | Configuração Git/SSH pessoal; Etapa 1 completa; correção de exposição do `secret.txt` pelo dev server (bloqueado + porta só em localhost); este plano criado; commit e push | Etapa 1 concluída; aguardando P1/P2 e autorização da Etapa 2 |
