@@ -4,6 +4,9 @@ import { AuthLayout } from "@/layouts/AuthLayout/AuthLayout";
 import { LoginPage } from "@/features/auth/pages/LoginPage";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import { AboutBetaPage } from "@/features/beta/AboutBetaPage";
+import { AgendaPage } from '@/features/agenda/pages/AgendaPage';
+import { EventDetailPage } from '@/features/agenda/pages/EventDetailPage';
+import { EditEventPage, NewEventPage } from '@/features/agenda/pages/EventFormPage';
 import { FirstAccessPage } from "@/features/onboarding/pages/FirstAccessPage";
 import { SettingsPage } from "@/features/settings/pages/SettingsPage";
 import { ModulePlaceholderPage } from "@/features/system/pages/ModulePlaceholderPage";
@@ -49,10 +52,10 @@ export const appRoutes: RouteObject[] = [
                 element: <AppLayout />,
                 children: [
                   { index: true, element: <DashboardPage /> },
-                  {
-                    path: paths.agenda,
-                    element: <ModulePlaceholderPage moduleId="agenda" />,
-                  },
+                  { path: paths.agenda, element: <AgendaPage /> },
+                  { path: paths.agendaNew, element: <NewEventPage /> },
+                  { path: '/agenda/:eventId', element: <EventDetailPage /> },
+                  { path: '/agenda/:eventId/editar', element: <EditEventPage /> },
                   {
                     path: paths.finance,
                     element: <ModulePlaceholderPage moduleId="finance" />,

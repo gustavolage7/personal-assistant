@@ -45,6 +45,21 @@ Não há `seed.sql` nesta etapa: os dados fictícios de teste ficam dentro dos
 testes (`tests/rls/`) e são desfeitos com `ROLLBACK`. Seeds futuros, se
 necessários, devem conter **somente** entidades fictícias.
 
+## Migration da Etapa 4A
+
+| Arquivo | Conteúdo |
+|---|---|
+| `20261204140000_agenda.sql` | `agenda_events`, `agenda_requirements`, `agenda_event_shares`; helpers `has_agenda_share`, `can_read_agenda_event`, `can_edit_agenda_event`, `is_agenda_event_owner`, `shares_active_group`; trigger de autoria; RPC `save_agenda_event` (SECURITY INVOKER) |
+
+Regras da Agenda: privado por padrão; `group` = membros ativos leem; `selected`
+= concessão explícita (`read`/`edit`) só para quem compartilha grupo ativo com
+o dono; somente o dono exclui e altera compartilhamento; requisitos herdam a
+permissão do evento; tudo exige `is_onboarded()`.
+
+**Lição (RLS):** políticas de INSERT/UPDATE com `RETURNING` não podem buscar a
+própria linha pelo `id` numa função — ela ainda não é visível. Avaliar as
+colunas da linha diretamente (ver `agenda_events_select`).
+
 ## Testar localmente (sem tocar no Supabase remoto)
 
 ```bash
@@ -117,6 +132,9 @@ Acesso via Data API (chave publishable + JWT do usuário). `service_role`
 | `managed_profile_guardians` | ✗ | o próprio vínculo + owner/admin do grupo | ✗ |
 | `notifications` | ✗ | só o destinatário, após o primeiro acesso | ✗ (Etapa 4) |
 | `feedback_reports` | ✗ | só o autor, após o primeiro acesso | ✗ (tela de Feedback) |
+| `agenda_events` | ✗ | dono; membros ativos se `group`; concessão se `selected` | dono cria/exclui; dono ou concessão `edit` altera (só o dono muda compartilhamento) |
+| `agenda_requirements` | ✗ | quem lê o evento | quem edita o evento |
+| `agenda_event_shares` | ✗ | dono do evento e o próprio beneficiário | só o dono, para quem compartilha grupo ativo |
 | `admin_audit_log` | ✗ | ✗ | ✗ (append-only, até para service_role) |
 
 Regras transversais garantidas pelos testes:

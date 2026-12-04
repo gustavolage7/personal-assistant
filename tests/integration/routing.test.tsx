@@ -52,9 +52,9 @@ describe('roteamento e shell', () => {
   });
 
   it('módulo ainda não implementado aparece como "em preparação" (acesso por URL direta)', async () => {
-    renderApp('/agenda');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Agenda' })).toBeInTheDocument();
-    expect(screen.getByText(/será liberado na etapa 4/)).toBeInTheDocument();
+    renderApp('/financeiro');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Financeiro' })).toBeInTheDocument();
+    expect(screen.getByText(/será liberado na etapa 5/)).toBeInTheDocument();
   });
 
   it('rota inexistente exibe página 404', async () => {

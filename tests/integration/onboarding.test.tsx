@@ -16,10 +16,16 @@ import {
   onlineStatus,
   type FakeServer,
 } from '../support/fakeRepositories';
+import { createFakeAgenda } from '../support/fakeAgenda';
 
 function setup(path: string, server: FakeServer, session = fakeSession as typeof fakeSession | null) {
   const auth = createFakeAuth(session, server);
-  const repositories: Repositories = { auth, account: createFakeAccount(server), systemStatus: onlineStatus };
+  const repositories: Repositories = {
+    auth,
+    account: createFakeAccount(server),
+    agenda: createFakeAgenda(fakeSession.userId),
+    systemStatus: onlineStatus,
+  };
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(

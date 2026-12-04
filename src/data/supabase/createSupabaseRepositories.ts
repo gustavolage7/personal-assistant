@@ -2,6 +2,7 @@ import type { Repositories } from '@/data/contracts';
 import type { PublicEnv } from '@/lib/env';
 import { createSupabaseBrowserClient } from './client';
 import { SupabaseAccountRepository } from './SupabaseAccountRepository';
+import { SupabaseAgendaRepository } from './SupabaseAgendaRepository';
 import { SupabaseAuthRepository } from './SupabaseAuthRepository';
 import { SupabaseSystemStatusRepository } from './SupabaseSystemStatusRepository';
 
@@ -15,6 +16,7 @@ export function createSupabaseRepositories(env: PublicEnv): Repositories {
   return {
     auth: new SupabaseAuthRepository(client),
     account: new SupabaseAccountRepository(client),
+    agenda: new SupabaseAgendaRepository(client),
     systemStatus: new SupabaseSystemStatusRepository(env),
   };
 }

@@ -130,6 +130,24 @@ consequência. Decisões novas entram no topo de cada etapa.
   (`signInWithPassword`) antes de `updateUser`.
 - Ao trocar de usuário/sair, o cache do TanStack Query é limpo.
 
+## Etapa 4 — Agenda (2026-12-04)
+
+### D17. Modelo da Agenda
+- Banco grava só o ciclo de vida (`planned`/`done`/`cancelled`). "Preparação
+  pendente" e "pronto" são calculados dos requisitos obrigatórios
+  (`src/domain/agenda.ts`); "concluído" só por ação explícita; data passada
+  não conclui.
+- Horários em UTC (`starts_at`) + fuso IANA do evento; conversão sem
+  biblioteca (`src/lib/datetime.ts`, testada com horário de verão).
+- Evento + requisitos salvos numa transação pela RPC `save_agenda_event`
+  (SECURITY INVOKER, a RLS continua valendo); requisitos com id são
+  atualizados preservando "atendido".
+- Compartilhamento: ACL completa no banco já na 4A; a tela de
+  compartilhamento fica para a Etapa 8 (sem grupos não há com quem
+  compartilhar). A lista mostra eventos compartilhados recebidos.
+- Filtro por estado é aplicado no cliente sobre as páginas carregadas (o
+  estado depende dos requisitos); período e busca são no servidor.
+
 ### Inconsistências encontradas nos documentos
 - O pedido menciona `.env.local`; o projeto tinha `.env`. O Vite lê ambos
   (`.env.local` tem prioridade). O Docker Compose lê apenas `.env` para suas

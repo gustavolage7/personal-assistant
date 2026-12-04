@@ -35,6 +35,8 @@ const POSTGREST_CODES: Record<string, AppErrorCode> = {
   '22023': 'validation', // invalid_parameter_value (ex.: versão do aviso)
   '23514': 'validation', // check_violation (ex.: timezone)
   '23502': 'validation',
+  '23503': 'validation', // FK inválida
+  '22P02': 'validation', // formato inválido (ex.: data/uuid)
 };
 
 /** Traduz erros da API de dados (PostgREST) para os códigos do app. */

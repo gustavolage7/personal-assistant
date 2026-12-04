@@ -1,5 +1,7 @@
 export { Badge, type BadgeTone } from './Badge';
 export { Button, type ButtonProps, type ButtonVariant } from './Button';
+export { buttonClassName } from './buttonClassName';
+export { ConfirmDialog } from './ConfirmDialog';
 export { Card } from './Card';
 export { CheckboxField, type CheckboxFieldProps } from './CheckboxField';
 export { Drawer } from './Drawer';
@@ -9,6 +11,7 @@ export { PasswordField, type PasswordFieldProps } from './PasswordField';
 export { SelectField, type SelectFieldProps, type SelectOption } from './SelectField';
 export { Spinner } from './Spinner';
 export { EmptyState, ErrorState, LoadingState } from './StateMessage';
+export { TextAreaField, type TextAreaFieldProps } from './TextAreaField';
 export { TextField, type TextFieldProps } from './TextField';
 export { ToastProvider } from './toast/ToastProvider';
 export { useToast, type ToastInput, type ToastTone } from './toast/toastContext';

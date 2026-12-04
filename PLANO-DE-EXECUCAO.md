@@ -12,14 +12,14 @@
 |---|---|
 | Última atualização | 2026-12-04 |
 | Etapa concluída mais recente | **Etapa 3 — Login, primeiro acesso, aviso do Beta e configurações básicas** ✅ |
-| Etapa em andamento | nenhuma |
-| Próxima etapa | **Etapa 4 — Agenda + notificações internas** — aguardando autorização |
-| Bloqueios | nenhum |
-| Branch de trabalho | `main` contém as Etapas 1–3; a Etapa 4 começa em uma branch nova a partir da `main` |
+| Etapa em andamento | **Etapa 4 — Agenda + notificações internas** 🔄 (4A pronta no código; falta aplicar a migration e validar) |
+| Próxima etapa | 4B — lembretes, rotina de notificações (Supabase Cron), central de notificações, calendário |
+| Bloqueios | P9 — usuário aplicar `20261204140000_agenda.sql`; só então mesclar na `main` (o site publicado depende da migration) |
+| Branch de trabalho | `etapa-4-agenda` (a `main` tem Etapas 1–3 e está publicada no Cloudflare) |
 
-**Próxima ação concreta:** com a autorização da Etapa 4, implementar Agenda +
-notificações internas. Lembrete: toda política de dados nova deve exigir
-`private.is_onboarded()` (ver `supabase/README.md`).
+**Próxima ação concreta:** usuário roda `npx supabase db push --remote` (P9) e
+testa a Agenda em http://localhost:5180. Depois: mesclar `etapa-4-agenda` na
+`main` (publica no Cloudflare) e iniciar a 4B.
 
 ---
 
@@ -56,7 +56,7 @@ notificações internas. Lembrete: toda política de dados nova deve exigir
 | 1 | Fundação e arquitetura | ✅ concluída (2026-12-04) | `etapa-1-fundacao` |
 | 2 | Usuário inicial superadministrador | ✅ concluída (2026-12-04) | `etapa-2-superadmin` |
 | 3 | Login, primeiro acesso, aviso do Beta, configurações básicas | ✅ concluída (2026-12-04) | `etapa-3-primeiro-acesso` |
-| 4 | Agenda + notificações internas | ⬜ não iniciada | — |
+| 4 | Agenda + notificações internas | 🔄 4A pronta (validação pendente); 4B a fazer | `etapa-4-agenda` |
 | 5 | Financeiro | ⬜ não iniciada | — |
 | 6 | Compras | ⬜ não iniciada | — |
 | 7 | Saúde (sem arquivos) | ⬜ não iniciada | — |
@@ -79,6 +79,7 @@ Legenda: ✅ concluída · 🔄 em andamento · ⏳ aguardando · ⬜ não inici
 | P6 | Decidir se `docs/assistente_beta_9_etapas.zip` entra no repositório | — | ✅ não entra: conteúdo idêntico a `docs/assistente_beta_9_etapas/` (verificado); ignorado no `.gitignore` |
 | P7 | Renomear `.env` → `.env.local` | — | ⬜ opcional |
 | P8 | Aplicar a migration da Etapa 3 no remoto | Etapa 3 | ✅ aplicado (2026-12-04) |
+| P9 | Aplicar a migration da Etapa 4A (`npx supabase db push --remote`) | merge da 4A | ⬜ pendente |
 
 ### Guia P1 — aplicar as migrations (≈10 min, no seu terminal)
 
@@ -173,10 +174,25 @@ CI no GitHub Actions.
   (tela branca "does not provide an export"). Solução: `docker compose restart web`.
 
 ### Etapa 4 — Agenda + notificações internas
-- [ ] Migrations `agenda_events`, `agenda_requirements`, `agenda_reminder_preferences`, `agenda_event_shares` + RLS + testes negativos
-- [ ] Telas lista/calendário, cadastro simples/completo, estados, lembretes
-- [ ] Rotina server-side de notificações (verificar Cron no plano Free) com deduplicação; central/sino
-- [ ] Relatório
+**4A — Agenda**
+- [x] 4A.1 Migration `20261204140000_agenda.sql`: eventos, requisitos, concessões, helpers, RPC
+      `save_agenda_event`, gate `is_onboarded()`; 35 asserções novas (A≠B mesmo com ID, grupo lê e não
+      edita, read × edit, ex-membro/removido perde acesso, só dono exclui/compartilha, cascata)
+- [x] 4A.2 Domínio (estado calculado), datetime com fuso/DST, contrato + adaptador Supabase
+- [x] 4A.3 Telas: lista por dia (período, estado, busca, carregar mais), detalhe (checklist de
+      requisitos, concluir/cancelar/reabrir, excluir com confirmação), cadastro simples/completo e edição
+- [x] 4A.4 Testes: 86 no frontend (16 novos da Agenda) + 137 asserções SQL; check verde
+- [ ] 4A.5 (usuário) P9 — aplicar a migration; validar no navegador; mesclar na `main`
+
+**4B — Lembretes e notificações**
+- [ ] 4B.1 Verificar/ativar Supabase Cron (pg_cron) no projeto (guia para o usuário)
+- [ ] 4B.2 `agenda_reminder_preferences` por destinatário + UI de lembretes no evento
+- [ ] 4B.3 Rotina server-side: due_at, destinatários ativos com permissão atual, dedupe (1 por
+      configuração/ocorrência), recálculo ao adiar/cancelar/excluir, mensagem só com requisitos visíveis
+- [ ] 4B.4 Central de notificações: sino com contador, não lidas/todas, marcar lida, abrir origem
+      revalidando acesso
+- [ ] 4B.5 Visão de calendário (mês) na Agenda
+- [ ] 4B.6 Testes (rotina 2x = 1 notificação; remarcar não duplica; ex-membro não recebe) + relatório
 
 ### Etapa 5 — Financeiro
 - [ ] Migrations (centavos inteiros), cartões, parcelas (soma exata), contas recorrentes (horizonte finito) + RLS
@@ -209,6 +225,7 @@ CI no GitHub Actions.
 
 | Data | Etapa | O que foi feito | Onde parou |
 |---|---|---|---|
+| 2026-12-04 | 4A | Agenda completa no código (banco + telas + testes); check verde | Aguardando P9 (migration remota) e validação; depois merge e 4B |
 | 2026-12-04 | P4/P5/P6 | `main` atualizada (Etapas 1–3); zip ignorado; hospedagem decidida: Cloudflare Pages; `_headers` com CSP validado no build de produção; guia `docs/DEPLOY-CLOUDFLARE.md` | App publicado no Cloudflare Pages e verificado; aguardando autorização da Etapa 4 |
 | 2026-12-04 | 3 | Migration de primeiro acesso + login, gate, aviso, configurações; migration aplicada; primeiro login real do superadmin verificado no banco | Etapa 3 concluída; aguardando autorização da Etapa 4 |
 | 2026-12-04 | 2 | Scripts admin (bootstrap, create-user, verify); superadmin criado pelo usuário; verificação final OK | Etapa 2 concluída; aguardando autorização da Etapa 3 |

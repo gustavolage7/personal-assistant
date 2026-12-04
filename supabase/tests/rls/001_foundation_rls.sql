@@ -88,8 +88,14 @@ select tests.is(
 select tests.is(
   (select count(*) from information_schema.role_table_grants
     where grantee = 'authenticated' and table_schema = 'public'
-      and privilege_type in ('INSERT', 'DELETE', 'TRUNCATE')),
-  0, 'authenticated não pode inserir/excluir em nenhuma tabela nesta etapa');
+      and privilege_type in ('INSERT', 'DELETE', 'TRUNCATE')
+      -- Tabelas de módulos liberadas explicitamente (cada uma com testes próprios).
+      and table_name not in ('agenda_events', 'agenda_requirements', 'agenda_event_shares')),
+  0, 'authenticated só insere/exclui nas tabelas de módulo autorizadas');
+select tests.is(
+  (select count(*) from information_schema.role_table_grants
+    where grantee = 'authenticated' and table_schema = 'public' and privilege_type = 'TRUNCATE'),
+  0, 'authenticated nunca pode TRUNCATE');
 
 select tests.is(
   (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace

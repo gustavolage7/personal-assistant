@@ -8,6 +8,7 @@ import type { AuthSession } from '@/domain/auth';
 import type { BetaNotice } from '@/domain/onboarding';
 import type { Profile } from '@/domain/profile';
 import { AppError } from '@/lib/errors';
+import { createFakeAgenda } from './fakeAgenda';
 
 export const fakeSession: AuthSession = {
   userId: '00000000-0000-4000-8000-00000000000a',
@@ -141,6 +142,7 @@ export function createFakeRepositories(
   return {
     auth: createFakeAuth(fakeSession, server),
     account: createFakeAccount(server),
+    agenda: createFakeAgenda(fakeSession.userId),
     systemStatus: onlineStatus,
     ...overrides,
   };

@@ -36,7 +36,7 @@ export const mainNavigation: readonly NavItem[] = [
     id: 'agenda',
     to: paths.agenda,
     label: 'Agenda',
-    available: false,
+    available: true,
     stage: 4,
     description: 'Compromissos, requisitos de preparação e lembretes internos.',
   },

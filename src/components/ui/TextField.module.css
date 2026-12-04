@@ -68,3 +68,11 @@
 .select {
   appearance: auto;
 }
+
+.textarea {
+  min-height: 5rem;
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+  resize: vertical;
+  font: inherit;
+}
