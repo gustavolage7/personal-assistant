@@ -126,6 +126,40 @@ Reinicie (`docker compose restart web`). Isso só existe em modo dev — o
 atalho é removido do build de produção — e não dá acesso a dados (o banco
 nega tudo sem sessão).
 
+## Operação do Beta (contas)
+
+Sem cadastro público: contas são criadas pelo operador com scripts que usam a
+**secret key** do Supabase, lida de `secret.txt` (raiz do projeto, ignorado pelo
+Git, bloqueado no dev server). A secret key **nunca** vai para o frontend.
+
+Execute **no seu terminal** (não cole a saída em chats: ela contém a senha provisória):
+
+```bash
+# Verificar segurança do Auth (usa só a chave pública; pode rodar a qualquer momento)
+docker compose exec web npm run admin:verify
+
+# Criar o superadministrador inicial (uma única vez)
+docker compose exec web npm run admin:bootstrap -- --email voce@exemplo.com --name "Seu Nome"
+
+# Criar a conta de um testador
+docker compose exec web npm run admin:create-user -- --email pessoa@exemplo.com --name "Nome"
+```
+
+- A senha provisória (24 caracteres, gerada com criptografia) aparece **uma
+  única vez** e não é salva em lugar nenhum. Entregue-a por canal privado.
+- A conta é criada já confirmada (sem e-mail) e com troca de senha obrigatória
+  no primeiro acesso (Etapa 3).
+- **Idempotente:** reexecutar o bootstrap não cria outra conta, não duplica o
+  superadmin e **não redefine senhas**. Conta já existente só vira superadmin
+  com `--promote-existing`; um segundo superadmin exige `--allow-additional-admin`.
+- Se a gravação no banco falhar após criar a conta, ela é removida
+  automaticamente (compensação), para a nova tentativa começar do zero.
+- Limite de segurança: 20 contas no Beta (`create-user`).
+- Redefinição de senha esquecida: painel do superadmin (Etapa 9). Até lá, use
+  Dashboard › Authentication › Users.
+- Recomendado: ativar MFA na sua conta do supabase.com (quem acessa o painel
+  tem poder total sobre o projeto).
+
 ## Estrutura
 
 ```text

@@ -12,14 +12,15 @@
 |---|---|
 | Última atualização | 2026-12-04 |
 | Etapa concluída mais recente | **Etapa 1 — Fundação e arquitetura** ✅ |
-| Etapa em andamento | nenhuma |
-| Próxima etapa | **Etapa 2 — Usuário inicial (superadmin)** — aguardando autorização |
-| Bloqueios para a próxima etapa | nenhum — falta apenas a autorização do usuário |
-| Branch de trabalho | `etapa-1-fundacao` (enviada ao GitHub; ainda não mesclada na `main`) |
+| Etapa em andamento | **Etapa 2** — script pronto; aguardando o usuário executar (2.5) |
+| Próxima etapa | Etapa 3 — Login e primeiro acesso (após concluir a 2) |
+| Bloqueios para a próxima etapa | usuário rodar o bootstrap no próprio terminal |
+| Branch de trabalho | `etapa-2-superadmin` (criada a partir de `etapa-1-fundacao`; nenhuma mesclada na `main` ainda) |
 
-**Próxima ação concreta:** com a autorização da Etapa 2, implementar o script
-de bootstrap (subetapas 2.3 a 2.7). E-mail do superadmin informado pelo usuário:
-`gustavolage7@gmail.com`.
+**Próxima ação concreta:** o usuário executa no PRÓPRIO terminal (a senha não
+deve passar pelo chat):
+`docker compose exec web npm run admin:bootstrap -- --email gustavolage7@gmail.com --name "Gustavo Lage"`
+Depois: Claude verifica (reexecução idempotente, perfil, auditoria), relatório, commit (2.7).
 
 ---
 
@@ -54,7 +55,7 @@ de bootstrap (subetapas 2.3 a 2.7). E-mail do superadmin informado pelo usuário
 | # | Etapa | Status | Branch / commit |
 |---|---|---|---|
 | 1 | Fundação e arquitetura | ✅ concluída (2026-12-04) | `etapa-1-fundacao` |
-| 2 | Usuário inicial superadministrador | ⏳ aguardando autorização | — |
+| 2 | Usuário inicial superadministrador | 🔄 em andamento | `etapa-2-superadmin` |
 | 3 | Login, primeiro acesso, aviso do Beta, configurações básicas | ⬜ não iniciada | — |
 | 4 | Agenda + notificações internas | ⬜ não iniciada | — |
 | 5 | Financeiro | ⬜ não iniciada | — |
@@ -130,16 +131,16 @@ CI no GitHub Actions.
 ### Etapa 2 — Usuário inicial superadministrador
 - [x] 2.1 (usuário) P1 — migrations aplicadas no remoto (`npx supabase db push --remote`)
 - [x] 2.2 (usuário) P2 — cadastro público desligado (teste automático pendente em 2.4)
-- [ ] 2.3 Script `scripts/bootstrap-admin` (roda no host/contêiner, nunca no navegador):
+- [x] 2.3 Script `scripts/admin/bootstrap-admin.ts` (roda no host/contêiner, nunca no navegador):
       lê URL do `.env` e a chave de `secret.txt`; cria usuário via Admin API com
       `email_confirm: true`; gera senha forte e exibe uma vez; cria `profiles`
       (`must_change_password=true`); insere em `platform_admins`; grava
       `admin_audit_log` sem segredos; **idempotente** (reexecução não duplica nem
       redefine senha sem flag explícita)
-- [ ] 2.4 Testes: cadastro anônimo recusado; reexecução idempotente; usuário
-      comum não vira admin (já coberto em RLS); script sem credenciais no código
+- [x] 2.4 Testes: 18 unitários (idempotência, compensação, senha, secret) + `npm run admin:verify`
+      no remoto (cadastro anônimo → 422 signup_disabled). Pendente: reexecução real após 2.5
 - [ ] 2.5 (usuário) executar o script no próprio terminal com o e-mail escolhido
-- [ ] 2.6 Documentar provisionamento de testadores futuros (mesmo script, sem `platform_admins`)
+- [x] 2.6 `scripts/admin/create-user.ts` + seção "Operação do Beta" no README
 - [ ] 2.7 Relatório + commit + push + atualizar este arquivo
 
 ### Etapa 3 — Login, primeiro acesso, aviso do Beta, configurações básicas

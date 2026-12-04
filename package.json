@@ -16,6 +16,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:db": "bash scripts/test-db.sh",
+    "admin:bootstrap": "node scripts/admin/bootstrap-admin.ts",
+    "admin:create-user": "node scripts/admin/create-user.ts",
+    "admin:verify": "node scripts/admin/verify-auth.ts",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {

@@ -51,6 +51,12 @@ export default tseslint.config(
     rules: { 'no-restricted-imports': 'off' },
   },
   {
+    // Scripts de operação (CLI, Node): usam a Admin API com a secret key.
+    files: ['scripts/**/*.ts', 'tests/scripts/**/*.ts'],
+    languageOptions: { globals: globals.node },
+    rules: { 'no-restricted-imports': 'off' },
+  },
+  {
     files: ['tests/**/*.{ts,tsx}'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
