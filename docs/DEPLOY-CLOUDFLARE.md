@@ -1,5 +1,8 @@
 # Publicar o app no Cloudflare Pages (grátis)
 
+> Já publicado em **https://personal-assistant-d11.pages.dev** (2026-12-04).
+> Este guia serve para refazer a configuração, se necessário.
+
 Resultado: o app fica acessível em um endereço como
 `https://assistente-beta.pages.dev`, atualizado sozinho a cada push na `main`.
 O repositório continua **privado**. Custo: zero (não pede cartão).
@@ -20,11 +23,11 @@ Tempo estimado: 15–20 minutos, uma única vez.
 
 1. No menu lateral esquerdo, clique em **Workers & Pages**.
    (Se não aparecer, procure em **Compute (Workers)** → **Workers & Pages**.)
+   No painel novo fica em **Build → Compute → Workers & Pages**.
 2. Clique em **Create application** (ou **Create**).
-3. Escolha a aba/opção **Pages**.
-   - Atenção: o Cloudflare às vezes mostra primeiro a tela de **Workers**.
-     Procure o link **"Looking to deploy Pages? Get started"** ou a aba
-     **Pages**. Queremos **Pages**, não Workers.
+3. A tela abre no fluxo de **Workers** ("Make something new"). **Não** use
+   esse fluxo: clique no link do rodapé *"Need to use the legacy Pages
+   workflow? **Continue to Pages**"*.
 4. Clique em **Import an existing Git repository** (ou **Connect to Git**).
 5. Clique em **Connect GitHub**. Abre uma janela do GitHub:
    - entre com a conta **gustavolage7** (a pessoal);
