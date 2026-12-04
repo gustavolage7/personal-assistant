@@ -4,6 +4,8 @@ import type { AuthSession, AuthStatus } from '@/domain/auth';
 export interface AuthContextValue {
   status: AuthStatus;
   session: AuthSession | null;
+  /** A sessão terminou sem o usuário sair (token expirado/revogado). */
+  sessionExpired: boolean;
   signOut(): Promise<void>;
 }
 

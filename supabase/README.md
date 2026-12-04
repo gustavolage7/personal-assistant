@@ -26,6 +26,21 @@ supabase/
 | `20261204120200_groups.sql` | `groups`, `group_memberships`, `group_invitations`, `managed_profiles`, `managed_profile_guardians` + helpers de autorização |
 | `20261204120300_notifications_feedback_audit.sql` | `notifications`, `feedback_reports`, `admin_audit_log` (append-only) |
 
+## Migration da Etapa 3
+
+| Arquivo | Conteúdo |
+|---|---|
+| `20261204130000_onboarding.sql` | aviso v1 (`2026.1`); `private.current_beta_notice_version()`, `private.is_onboarded()`; RPC `public.accept_beta_notice(version)`; trigger em `auth.users` que libera `must_change_password` quando a senha muda de fato (+ auditoria); validação do timezone; `notifications`/`feedback_reports` passam a exigir `is_onboarded()` |
+
+**Gate de primeiro acesso no servidor:** `private.is_onboarded()` = perfil
+ativo + senha provisória trocada + aviso vigente aceito. **Toda política de
+dados dos módulos (Etapas 4–7) deve exigir `private.is_onboarded()`**, para
+que uma chamada direta à API não burle o gate da interface.
+
+**Atenção (Etapa 9):** ao redefinir a senha de alguém pelo painel, gravar
+`must_change_password = true` **depois** de atualizar a senha (o trigger a
+libera quando a senha muda).
+
 Não há `seed.sql` nesta etapa: os dados fictícios de teste ficam dentro dos
 testes (`tests/rls/`) e são desfeitos com `ROLLBACK`. Seeds futuros, se
 necessários, devem conter **somente** entidades fictícias.
@@ -94,14 +109,14 @@ Acesso via Data API (chave publishable + JWT do usuário). `service_role`
 | `profiles` | ✗ | só o próprio | `update` só de `display_name`, `timezone` no próprio |
 | `platform_admins` | ✗ | só a própria linha | ✗ |
 | `beta_notice_versions` | ✗ | versões publicadas | ✗ |
-| `beta_notice_acceptances` | ✗ | só os próprios | ✗ (Etapa 3, server-side) |
+| `beta_notice_acceptances` | ✗ | só os próprios | só via RPC `accept_beta_notice` (versão vigente) |
 | `groups` | ✗ | membros **ativos** | ✗ (Etapa 8) |
 | `group_memberships` | ✗ | as próprias + as dos grupos em que é membro ativo | ✗ |
 | `group_invitations` | ✗ | convidado + owner/admin do grupo | ✗ |
 | `managed_profiles` | ✗ | responsável ativo + owner/admin do grupo | ✗ |
 | `managed_profile_guardians` | ✗ | o próprio vínculo + owner/admin do grupo | ✗ |
-| `notifications` | ✗ | só o destinatário | ✗ (Etapa 4) |
-| `feedback_reports` | ✗ | só o autor | ✗ (tela de Feedback) |
+| `notifications` | ✗ | só o destinatário, após o primeiro acesso | ✗ (Etapa 4) |
+| `feedback_reports` | ✗ | só o autor, após o primeiro acesso | ✗ (tela de Feedback) |
 | `admin_audit_log` | ✗ | ✗ | ✗ (append-only, até para service_role) |
 
 Regras transversais garantidas pelos testes:
@@ -116,6 +131,7 @@ Regras transversais garantidas pelos testes:
 | Função | Retorna `true` quando o usuário atual (`auth.uid()`)… |
 |---|---|
 | `is_platform_admin()` | está em `platform_admins` |
+| `is_onboarded()` | tem perfil ativo, trocou a senha provisória e aceitou o aviso vigente |
 | `is_active_group_member(group)` | tem membership ativa em grupo ativo |
 | `is_group_admin(group)` | é owner/admin ativo do grupo |
 | `is_active_guardian(profile, min)` | é responsável ativo (`read` < `edit` < `manage`) e membro ativo do grupo do perfil |

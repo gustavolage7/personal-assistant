@@ -102,6 +102,27 @@ consequência. Decisões novas entram no topo de cada etapa.
 - `public/_redirects` (Netlify/Cloudflare Pages) faz o fallback de SPA. Se outro
   host for escolhido, configurar o fallback equivalente (ex.: `vercel.json`).
 
+## Etapa 3 — Login e primeiro acesso (2026-12-04)
+
+### D15. Liberação da senha provisória por trigger no banco
+- `must_change_password` vira `false` **somente** por um trigger em
+  `auth.users` que reage à mudança real de `encrypted_password` (feita pelo
+  Supabase Auth). O navegador não tem como "declarar" que trocou a senha.
+  Alternativa descartada: RPC chamada pelo cliente após `updateUser` (forjável).
+- Aceite do aviso: RPC `accept_beta_notice` (SECURITY DEFINER) que aceita só a
+  versão vigente e grava histórico + atalho no perfil, juntos.
+- Gate no servidor: `private.is_onboarded()`; políticas de dados dos módulos
+  devem exigi-lo (ver `supabase/README.md`).
+
+### D16. Login e senha
+- Mensagem de falha de login **genérica** para todos os motivos (inexistente,
+  não confirmado, banido). Freio no cliente após 5 falhas (30 s) além do limite
+  do Supabase Auth.
+- Política: 12–72 caracteres (72 = limite do bcrypt), com letra e número.
+- Troca voluntária em Configurações reautentica com a senha atual
+  (`signInWithPassword`) antes de `updateUser`.
+- Ao trocar de usuário/sair, o cache do TanStack Query é limpo.
+
 ### Inconsistências encontradas nos documentos
 - O pedido menciona `.env.local`; o projeto tinha `.env`. O Vite lê ambos
   (`.env.local` tem prioridade). O Docker Compose lê apenas `.env` para suas

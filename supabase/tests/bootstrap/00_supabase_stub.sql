@@ -16,8 +16,9 @@ grant usage on schema auth to anon, authenticated, service_role;
 
 create table auth.users (
   id         uuid primary key,
-  email      text unique,
-  created_at timestamptz not null default now()
+  email              text unique,
+  encrypted_password text,
+  created_at         timestamptz not null default now()
 );
 
 -- Igual ao Supabase: lê o "sub" das claims do JWT da requisição.

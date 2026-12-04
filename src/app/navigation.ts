@@ -83,7 +83,7 @@ export const mainNavigation: readonly NavItem[] = [
     id: 'settings',
     to: paths.settings,
     label: 'Configurações',
-    available: false,
+    available: true,
     stage: 3,
     description: 'Perfil, preferências, grupos e privacidade.',
   },

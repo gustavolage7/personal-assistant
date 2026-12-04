@@ -1,8 +1,12 @@
 export { Badge, type BadgeTone } from './Badge';
 export { Button, type ButtonProps, type ButtonVariant } from './Button';
 export { Card } from './Card';
+export { CheckboxField, type CheckboxFieldProps } from './CheckboxField';
 export { Drawer } from './Drawer';
+export { FormAlert } from './FormAlert';
 export { PageHeader } from './PageHeader';
+export { PasswordField, type PasswordFieldProps } from './PasswordField';
+export { SelectField, type SelectFieldProps, type SelectOption } from './SelectField';
 export { Spinner } from './Spinner';
 export { EmptyState, ErrorState, LoadingState } from './StateMessage';
 export { TextField, type TextFieldProps } from './TextField';

@@ -30,3 +30,41 @@
   font-size: var(--font-size-sm);
   color: var(--color-danger);
 }
+
+.inputWrapper {
+  position: relative;
+  display: flex;
+}
+
+.inputWrapper .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.withAction {
+  padding-right: 5.5rem;
+}
+
+.inputAction {
+  position: absolute;
+  top: 50%;
+  right: var(--space-1);
+  transform: translateY(-50%);
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.inputAction:hover {
+  background: var(--color-surface-muted);
+}
+
+.select {
+  appearance: auto;
+}

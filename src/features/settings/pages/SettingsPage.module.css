@@ -1,0 +1,28 @@
+.sections {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 40rem;
+}
+
+.sections > section {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.heading {
+  font-size: var(--font-size-lg);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}

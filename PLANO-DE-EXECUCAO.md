@@ -12,15 +12,16 @@
 |---|---|
 | Última atualização | 2026-12-04 |
 | Etapa concluída mais recente | **Etapa 2 — Usuário inicial superadministrador** ✅ |
-| Etapa em andamento | nenhuma |
-| Próxima etapa | **Etapa 3 — Login, primeiro acesso, aviso do Beta e configurações básicas** — aguardando autorização |
-| Bloqueios para a próxima etapa | nenhum |
-| Branch de trabalho | `etapa-2-superadmin` (contém a Etapa 1; nenhuma branch mesclada na `main` ainda — ver P4) |
+| Etapa em andamento | **Etapa 3 — Login, primeiro acesso, aviso do Beta e configurações básicas** 🔄 (código pronto; falta validação real) |
+| Próxima etapa | Etapa 4 — Agenda + notificações internas (após autorização) |
+| Bloqueios | usuário aplicar a migration `20261204130000_onboarding.sql` (P8) e testar o login real |
+| Branch de trabalho | `etapa-3-primeiro-acesso` (contém Etapas 1–3; nada mesclado na `main` ainda — ver P4) |
 
-**Próxima ação concreta:** com a autorização da Etapa 3, implementar login,
-gate de primeiro acesso (aviso versionado + troca obrigatória da senha
-provisória) e configurações básicas. O superadmin `gustavolage7@gmail.com`
-(ID `1888260f-0114-4591-bfc5-f20493636407`) será a primeira conta a testar o fluxo.
+**Próxima ação concreta:** usuário roda `npx supabase db push --remote` (P8) e
+faz o primeiro login como superadmin em http://localhost:5180 (aviso → nova
+senha → dashboard). Depois: verificar no banco (`must_change_password=false`,
+aceite `2026.1`, auditoria `user.temporary_password_replaced`), marcar 3.7 e 2.8
+e concluir a etapa.
 
 ---
 
@@ -56,7 +57,7 @@ provisória) e configurações básicas. O superadmin `gustavolage7@gmail.com`
 |---|---|---|---|
 | 1 | Fundação e arquitetura | ✅ concluída (2026-12-04) | `etapa-1-fundacao` |
 | 2 | Usuário inicial superadministrador | ✅ concluída (2026-12-04) | `etapa-2-superadmin` |
-| 3 | Login, primeiro acesso, aviso do Beta, configurações básicas | ⏳ aguardando autorização | — |
+| 3 | Login, primeiro acesso, aviso do Beta, configurações básicas | 🔄 código pronto, validação real pendente | `etapa-3-primeiro-acesso` |
 | 4 | Agenda + notificações internas | ⬜ não iniciada | — |
 | 5 | Financeiro | ⬜ não iniciada | — |
 | 6 | Compras | ⬜ não iniciada | — |
@@ -79,6 +80,7 @@ Legenda: ✅ concluída · 🔄 em andamento · ⏳ aguardando · ⬜ não inici
 | P5 | Escolher hospedagem estática (Netlify / Cloudflare Pages / outra) | Publicação | ⬜ (pode ficar para o final) |
 | P6 | Decidir se `docs/assistente_beta_9_etapas.zip` entra no repositório | — | ⬜ (pode ficar para o final) |
 | P7 | Renomear `.env` → `.env.local` | — | ⬜ opcional |
+| P8 | Aplicar a migration da Etapa 3 no remoto (guia abaixo) | Etapa 3 | ⬜ pendente |
 
 ### Guia P1 — aplicar as migrations (≈10 min, no seu terminal)
 
@@ -96,6 +98,12 @@ npx supabase db push --remote           # aplica no projeto da nuvem
 ```
 Depois, no Dashboard › *Table Editor*, as 12 tabelas devem aparecer com **RLS enabled**.
 Se algo falhar, cole a mensagem de erro na conversa (nunca a senha).
+
+### Guia P8 — aplicar a migration da Etapa 3 (≈2 min, no seu terminal)
+```bash
+npx supabase db push --remote --dry-run   # deve listar só 20261204130000_onboarding.sql
+npx supabase db push --remote             # confirme com Y
+```
 
 ### Guia P2 — desligar o cadastro público (≈2 min, no Dashboard)
 
@@ -144,15 +152,24 @@ CI no GitHub Actions.
 - [x] 2.5 (usuário) superadmin criado (ID `1888260f-…6407`); senha provisória guardada pelo usuário
 - [x] 2.6 `scripts/admin/create-user.ts` + seção "Operação do Beta" no README
 - [x] 2.7 Relatório + commit + push + atualizar este arquivo
-- [ ] (Etapa 3) confirmar que o superadmin consegue logar e é reconhecido no servidor
+- [ ] 2.8 (Etapa 3) confirmar que o superadmin consegue logar e é reconhecido no servidor
 
 ### Etapa 3 — Login, primeiro acesso, aviso do Beta, configurações básicas
-- [ ] Publicar texto v1 do aviso (`beta_notice_versions`) via migration
-- [ ] Contrato + adaptador: `signInWithPassword`, troca de senha, perfil próprio
-- [ ] Operação server-side (RPC/Edge Function) para aceite do aviso e liberar `must_change_password`
-- [ ] Tela de login (sem cadastro/recuperação), gate de primeiro acesso, dashboard, configurações básicas
-- [ ] Guard: sessão + perfil ativo + aviso aceito + senha trocada; tratar bloqueado/expirado
-- [ ] Testes (deep link não burla gate; A não altera B) + relatório
+- [x] 3.1 Migration `20261204130000_onboarding.sql`: aviso v1 `2026.1`, `is_onboarded()`,
+      RPC `accept_beta_notice`, trigger de troca real de senha (D15), timezone validado,
+      gate nas políticas de `notifications`/`feedback_reports`
+- [x] 3.2 Contratos `AuthRepository` (login, reautenticação, troca de senha) e `AccountRepository`
+      (perfil, aviso, aceite, is admin) + adaptadores Supabase com tradução de erros
+- [x] 3.3 Login real (mostrar/ocultar, validação, msg genérica, freio após 5 falhas, sem cadastro)
+- [x] 3.4 `/primeiro-acesso`: aviso com caixa obrigatória → troca da senha provisória
+- [x] 3.5 Guard `RequireOnboarded`; conta bloqueada/sem perfil; sessão expirada avisa no login
+- [x] 3.6 Configurações (nome, fuso, idioma PT-BR fixo, troca de senha com senha atual, link Sobre o Beta);
+      "Sobre o Beta" exibe o texto versionado do banco
+- [x] 3.7a Testes: 100 asserções SQL (inclui 29 novas: gate, aceite, trigger, A≠B, bloqueado, nova versão)
+      + 70 testes de frontend (deep link não burla gate, fluxo completo, throttle, configurações)
+- [ ] 3.7b (usuário) P8 — aplicar a migration no remoto
+- [ ] 3.7c (usuário) primeiro login real do superadmin + verificação no banco
+- [ ] 3.8 Relatório final + commit + push
 
 ### Etapa 4 — Agenda + notificações internas
 - [ ] Migrations `agenda_events`, `agenda_requirements`, `agenda_reminder_preferences`, `agenda_event_shares` + RLS + testes negativos
@@ -191,6 +208,7 @@ CI no GitHub Actions.
 
 | Data | Etapa | O que foi feito | Onde parou |
 |---|---|---|---|
+| 2026-12-04 | 3 | Migration de primeiro acesso + login, gate, aviso, configurações; check e testes de banco verdes | Aguardando P8 (migration remota) e o primeiro login real do superadmin |
 | 2026-12-04 | 2 | Scripts admin (bootstrap, create-user, verify); superadmin criado pelo usuário; verificação final OK | Etapa 2 concluída; aguardando autorização da Etapa 3 |
 | 2026-12-04 | 2 (pré-requisitos) | Supabase CLI logada (conta pessoal) e projeto linkado; migrations aplicadas no remoto e verificadas; cadastro público desligado e verificado | Pronto para iniciar a Etapa 2 |
 | 2026-12-04 | 1 | Configuração Git/SSH pessoal; Etapa 1 completa; correção de exposição do `secret.txt` pelo dev server (bloqueado + porta só em localhost); este plano criado; commit e push | Etapa 1 concluída; aguardando P1/P2 e autorização da Etapa 2 |

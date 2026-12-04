@@ -1,6 +1,8 @@
+import type { AccountRepository } from './AccountRepository';
 import type { AuthRepository } from './AuthRepository';
 import type { SystemStatusRepository } from './SystemStatusRepository';
 
+export type { AccountRepository, ProfileChanges } from './AccountRepository';
 export type { AuthRepository } from './AuthRepository';
 export type { SystemStatus, SystemStatusRepository } from './SystemStatusRepository';
 
@@ -10,5 +12,6 @@ export type { SystemStatus, SystemStatusRepository } from './SystemStatusReposit
  */
 export interface Repositories {
   auth: AuthRepository;
+  account: AccountRepository;
   systemStatus: SystemStatusRepository;
 }

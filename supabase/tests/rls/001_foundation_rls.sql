@@ -106,11 +106,12 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-00000000000c', 'c@exemplo.test'),
   ('00000000-0000-4000-8000-00000000000d', 'd@exemplo.test');
 
-insert into public.profiles (id, display_name) values
-  ('00000000-0000-4000-8000-00000000000a', 'Pessoa A'),
-  ('00000000-0000-4000-8000-00000000000b', 'Pessoa B'),
-  ('00000000-0000-4000-8000-00000000000c', 'Pessoa C'),
-  ('00000000-0000-4000-8000-00000000000d', 'Pessoa D');
+-- Perfis que já concluíram o primeiro acesso (aviso vigente aceito, senha trocada).
+insert into public.profiles (id, display_name, must_change_password, beta_notice_version_accepted) values
+  ('00000000-0000-4000-8000-00000000000a', 'Pessoa A', false, '2026.1'),
+  ('00000000-0000-4000-8000-00000000000b', 'Pessoa B', false, '2026.1'),
+  ('00000000-0000-4000-8000-00000000000c', 'Pessoa C', false, '2026.1'),
+  ('00000000-0000-4000-8000-00000000000d', 'Pessoa D', false, '2026.1');
 
 insert into public.platform_admins (user_id, note)
   values ('00000000-0000-4000-8000-00000000000c', 'superadmin fictício');
@@ -134,9 +135,10 @@ insert into public.managed_profiles (id, group_id, display_name, created_by_user
 insert into public.managed_profile_guardians (managed_profile_id, user_id, permission)
   values ('20000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000a', 'manage');
 
+-- '2026.1' (vigente) é publicado pela migration da Etapa 3.
 insert into public.beta_notice_versions (version, text, published_at) values
-  ('2026.1', 'Aviso fictício publicado.', now() - interval '1 day'),
-  ('2026.2-rascunho', 'Aviso fictício não publicado.', null);
+  ('teste-antigo', 'Aviso fictício antigo.', now() - interval '30 days'),
+  ('teste-rascunho', 'Aviso fictício não publicado.', null);
 
 insert into public.beta_notice_acceptances (user_id, version)
   values ('00000000-0000-4000-8000-00000000000a', '2026.1');
@@ -204,7 +206,7 @@ select tests.throws(
   $$update public.profiles set status = 'active' where id = '00000000-0000-4000-8000-00000000000a'$$,
   'A não altera o próprio status');
 select tests.throws(
-  $$update public.profiles set beta_notice_version_accepted = '2026.1'
+  $$update public.profiles set beta_notice_version_accepted = 'teste-antigo'
     where id = '00000000-0000-4000-8000-00000000000a'$$,
   'A não marca aceite do aviso por update direto');
 select tests.throws(
@@ -231,11 +233,11 @@ select tests.throws(
     where user_id = '00000000-0000-4000-8000-00000000000b'$$,
   'A não altera papéis por update direto');
 
-select tests.is((select count(*) from public.beta_notice_versions), 1, 'A vê somente avisos publicados');
+select tests.is((select count(*) from public.beta_notice_versions), 2, 'A vê somente avisos publicados (rascunho oculto)');
 select tests.is((select count(*) from public.beta_notice_acceptances), 1, 'A vê o próprio aceite');
 select tests.throws(
   $$insert into public.beta_notice_acceptances (user_id, version)
-    values ('00000000-0000-4000-8000-00000000000a', '2026.1')$$,
+    values ('00000000-0000-4000-8000-00000000000a', 'teste-antigo')$$,
   'A não grava aceite por insert direto');
 
 select tests.is((select count(*) from public.notifications), 1, 'A vê somente as próprias notificações');

@@ -1,6 +1,7 @@
 /** Caminhos das rotas em um único lugar (evita strings soltas). */
 export const paths = {
   login: '/login',
+  firstAccess: '/primeiro-acesso',
   dashboard: '/',
   agenda: '/agenda',
   finance: '/financeiro',

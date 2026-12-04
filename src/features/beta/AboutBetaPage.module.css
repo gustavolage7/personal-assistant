@@ -14,3 +14,12 @@
   margin: 0;
   padding-left: var(--space-5);
 }
+
+.content + .content {
+  margin-top: var(--space-5);
+}
+
+.meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}

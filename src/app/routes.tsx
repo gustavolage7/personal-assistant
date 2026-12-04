@@ -1,15 +1,18 @@
-import type { RouteObject } from 'react-router';
-import { AppLayout } from '@/layouts/AppLayout/AppLayout';
-import { AuthLayout } from '@/layouts/AuthLayout/AuthLayout';
-import { LoginPage } from '@/features/auth/pages/LoginPage';
-import { DashboardPage } from '@/features/dashboard/DashboardPage';
-import { AboutBetaPage } from '@/features/beta/AboutBetaPage';
-import { ModulePlaceholderPage } from '@/features/system/pages/ModulePlaceholderPage';
-import { NotFoundPage } from '@/features/system/pages/NotFoundPage';
-import { RouteErrorPage } from '@/features/system/pages/RouteErrorPage';
-import { PublicOnlyRoute } from './guards/PublicOnlyRoute';
-import { RequireAuth } from './guards/RequireAuth';
-import { paths } from './paths';
+import type { RouteObject } from "react-router";
+import { AppLayout } from "@/layouts/AppLayout/AppLayout";
+import { AuthLayout } from "@/layouts/AuthLayout/AuthLayout";
+import { LoginPage } from "@/features/auth/pages/LoginPage";
+import { DashboardPage } from "@/features/dashboard/DashboardPage";
+import { AboutBetaPage } from "@/features/beta/AboutBetaPage";
+import { FirstAccessPage } from "@/features/onboarding/pages/FirstAccessPage";
+import { SettingsPage } from "@/features/settings/pages/SettingsPage";
+import { ModulePlaceholderPage } from "@/features/system/pages/ModulePlaceholderPage";
+import { NotFoundPage } from "@/features/system/pages/NotFoundPage";
+import { RouteErrorPage } from "@/features/system/pages/RouteErrorPage";
+import { PublicOnlyRoute } from "./guards/PublicOnlyRoute";
+import { RequireAuth } from "./guards/RequireAuth";
+import { RequireOnboarded } from "./guards/RequireOnboarded";
+import { paths } from "./paths";
 
 /**
  * Árvore de rotas. Exportada separadamente do roteador para permitir testes
@@ -33,25 +36,52 @@ export const appRoutes: RouteObject[] = [
         element: <RequireAuth />,
         children: [
           {
-            element: <AppLayout />,
+            // Primeiro acesso: aviso do Beta + troca da senha provisória.
+            element: <AuthLayout />,
             children: [
-              { index: true, element: <DashboardPage /> },
-              { path: paths.agenda, element: <ModulePlaceholderPage moduleId="agenda" /> },
-              { path: paths.finance, element: <ModulePlaceholderPage moduleId="finance" /> },
-              { path: paths.shopping, element: <ModulePlaceholderPage moduleId="shopping" /> },
-              { path: paths.health, element: <ModulePlaceholderPage moduleId="health" /> },
+              { path: paths.firstAccess, element: <FirstAccessPage /> },
+            ],
+          },
+          {
+            element: <RequireOnboarded />,
+            children: [
               {
-                path: paths.notifications,
-                element: <ModulePlaceholderPage moduleId="notifications" />,
+                element: <AppLayout />,
+                children: [
+                  { index: true, element: <DashboardPage /> },
+                  {
+                    path: paths.agenda,
+                    element: <ModulePlaceholderPage moduleId="agenda" />,
+                  },
+                  {
+                    path: paths.finance,
+                    element: <ModulePlaceholderPage moduleId="finance" />,
+                  },
+                  {
+                    path: paths.shopping,
+                    element: <ModulePlaceholderPage moduleId="shopping" />,
+                  },
+                  {
+                    path: paths.health,
+                    element: <ModulePlaceholderPage moduleId="health" />,
+                  },
+                  {
+                    path: paths.notifications,
+                    element: <ModulePlaceholderPage moduleId="notifications" />,
+                  },
+                  {
+                    path: paths.feedback,
+                    element: <ModulePlaceholderPage moduleId="feedback" />,
+                  },
+                  { path: paths.settings, element: <SettingsPage /> },
+                  { path: paths.aboutBeta, element: <AboutBetaPage /> },
+                ],
               },
-              { path: paths.feedback, element: <ModulePlaceholderPage moduleId="feedback" /> },
-              { path: paths.settings, element: <ModulePlaceholderPage moduleId="settings" /> },
-              { path: paths.aboutBeta, element: <AboutBetaPage /> },
             ],
           },
         ],
       },
-      { path: '*', element: <NotFoundPage /> },
+      { path: "*", element: <NotFoundPage /> },
     ],
   },
 ];

@@ -12,6 +12,11 @@ export type AppErrorCode =
   | 'validation'
   | 'service_unavailable'
   | 'config'
+  | 'invalid_credentials'
+  | 'rate_limited'
+  | 'weak_password'
+  | 'same_password'
+  | 'reauthentication_required'
   | 'unknown';
 
 export class AppError extends Error {
@@ -33,6 +38,12 @@ const USER_MESSAGES: Record<AppErrorCode, string> = {
   validation: 'Alguns dados estão inválidos. Revise e tente novamente.',
   service_unavailable: 'O serviço está temporariamente indisponível. Tente novamente mais tarde.',
   config: 'O aplicativo não está configurado corretamente. Contate o responsável pelos testes.',
+  // Genérica de propósito: não revela se a conta existe.
+  invalid_credentials: 'E-mail ou senha incorretos.',
+  rate_limited: 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.',
+  weak_password: 'A senha não atende aos requisitos de segurança. Escolha uma senha mais forte.',
+  same_password: 'A nova senha precisa ser diferente da atual.',
+  reauthentication_required: 'Por segurança, saia e entre novamente antes de alterar a senha.',
   unknown: 'Ocorreu um erro inesperado. Tente novamente.',
 };
 
@@ -48,6 +59,7 @@ export function toAppError(error: unknown): AppError {
   if (error instanceof TypeError) return new AppError('network', error.message, { cause: error });
 
   const status = extractStatus(error);
+  if (status === 429) return new AppError('rate_limited', undefined, { cause: error });
   if (status === 401) return new AppError('unauthenticated', undefined, { cause: error });
   if (status === 403) return new AppError('forbidden', undefined, { cause: error });
   if (status === 404) return new AppError('not_found', undefined, { cause: error });

@@ -1,14 +1,15 @@
 .page {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .title {
   font-size: var(--font-size-2xl);
 }
 
-.text {
-  color: var(--color-text-muted);
+.form {
+  display: grid;
+  gap: var(--space-4);
 }
 
 .notice {
