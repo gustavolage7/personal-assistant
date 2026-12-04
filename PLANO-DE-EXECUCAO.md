@@ -15,7 +15,7 @@
 | Etapa em andamento | nenhuma |
 | Próxima etapa | **Etapa 4 — Agenda + notificações internas** — aguardando autorização |
 | Bloqueios | nenhum |
-| Branch de trabalho | `etapa-3-primeiro-acesso` (contém Etapas 1–3; nada mesclado na `main` ainda — ver P4) |
+| Branch de trabalho | `main` contém as Etapas 1–3; a Etapa 4 começa em uma branch nova a partir da `main` |
 
 **Próxima ação concreta:** com a autorização da Etapa 4, implementar Agenda +
 notificações internas. Lembrete: toda política de dados nova deve exigir
@@ -74,9 +74,9 @@ Legenda: ✅ concluída · 🔄 em andamento · ⏳ aguardando · ⬜ não inici
 | P1 | Aplicar as migrations da Etapa 1 no Supabase remoto | Etapa 2 | ✅ aplicado (2026-12-04) — verificado: anon recebe 42501 nas 12 tabelas |
 | P2 | Desligar o cadastro público no Supabase | Etapa 2 (antes de criar contas) | ✅ feito (2026-12-04) — `/auth/v1/settings` confirma `disable_signup=true` |
 | P3 | Criar a chave secreta (secret key) em `secret.txt` na raiz | Etapa 2 | ✅ criado (protegido: `.gitignore`, `.dockerignore`, bloqueado no Vite, `chmod 600`) |
-| P4 | Mesclar a branch `etapa-1-fundacao` na `main` | — (recomendado) | ⬜ |
-| P5 | Escolher hospedagem estática (Netlify / Cloudflare Pages / outra) | Publicação | ⬜ (pode ficar para o final) |
-| P6 | Decidir se `docs/assistente_beta_9_etapas.zip` entra no repositório | — | ⬜ (pode ficar para o final) |
+| P4 | Mesclar as etapas na `main` | — | ✅ Etapas 1–3 mescladas (2026-12-04, fast-forward) |
+| P5 | Escolher hospedagem do frontend (o Supabase hospeda só banco/Auth/API; o site React precisa de um host estático: Cloudflare Pages / Netlify / Vercel, todos gratuitos) | Publicação para testadores | ⬜ (pode ficar para o final) |
+| P6 | Decidir se `docs/assistente_beta_9_etapas.zip` entra no repositório | — | ✅ não entra: conteúdo idêntico a `docs/assistente_beta_9_etapas/` (verificado); ignorado no `.gitignore` |
 | P7 | Renomear `.env` → `.env.local` | — | ⬜ opcional |
 | P8 | Aplicar a migration da Etapa 3 no remoto | Etapa 3 | ✅ aplicado (2026-12-04) |
 

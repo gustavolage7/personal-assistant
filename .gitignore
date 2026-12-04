@@ -180,3 +180,6 @@ backups/
 .vscode/*
 !.vscode/extensions.json
 .DS_Store
+
+# Cópia compactada da documentação (idêntica a docs/assistente_beta_9_etapas/)
+docs/*.zip
