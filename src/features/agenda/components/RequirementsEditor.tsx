@@ -17,6 +17,9 @@ export function RequirementsEditor({ value, onChange, errors, disabled }: Requir
   return (
     <div className={styles.requirements}>
       {value.length === 0 && <p className={styles.muted}>Nenhum requisito. Adicione itens ou ações necessárias.</p>}
+      {value.length > 0 && (
+        <p className={styles.muted}>Quantidade e unidade são opcionais (ex.: 2 un, 3 kg, 5 m).</p>
+      )}
       <ol className={styles.requirementList}>
         {value.map((item, index) => (
           <li key={item.key} className={styles.requirementRow}>
@@ -31,6 +34,7 @@ export function RequirementsEditor({ value, onChange, errors, disabled }: Requir
             />
             <TextField
               label="Quantidade"
+              placeholder="ex.: 2"
               inputMode="decimal"
               value={item.quantity}
               onChange={(e) => update(index, { quantity: e.target.value })}
@@ -40,6 +44,7 @@ export function RequirementsEditor({ value, onChange, errors, disabled }: Requir
             />
             <TextField
               label="Unidade"
+              placeholder="ex.: un, kg, m, L"
               value={item.unit}
               onChange={(e) => update(index, { unit: e.target.value })}
               error={errors[`requirements.${index}.unit`]}
