@@ -11,18 +11,15 @@
 | Campo | Valor |
 |---|---|
 | Última atualização | 2026-12-04 |
-| Etapa concluída mais recente | **Etapa 3 — Login, primeiro acesso, aviso do Beta e configurações básicas** ✅ |
-| Etapa em andamento | **Etapa 4 — Agenda + notificações internas** 🔄 (4A publicada; 4B pronta no código, falta aplicar a migration e validar) |
-| Próxima etapa | 4B — lembretes, rotina de notificações (Supabase Cron), central de notificações, calendário |
-| Bloqueios | P10 — usuário aplicar `20261204150000_agenda_reminders.sql`; só então mesclar na `main` |
-| Branch de trabalho | `etapa-4-agenda` (a `main` tem Etapas 1–3 e está publicada no Cloudflare) |
+| Etapa concluída mais recente | **Etapa 4 — Agenda + notificações internas** ✅ |
+| Etapa em andamento | — (aguardando autorização da Etapa 5) |
+| Próxima etapa | **Etapa 5 — Financeiro** |
+| Bloqueios | Nenhum |
+| Branch de trabalho | `main` (Etapas 1–4 publicadas no Cloudflare) |
 
-**Próxima ação concreta:** usuário roda `npx supabase db push --remote` (P10),
-confere o job `agenda-reminders` em Integrations → Cron; mesclar na `main`;
-usuário testa um lembrete "No horário" para daqui a ~10 min. Depois: concluir a
-Etapa 4 (relatório + "Concluída a etapa 4/9") e aguardar autorização da Etapa 5.
-
----
+**Próxima ação concreta:** aguardar o usuário autorizar a Etapa 5. Os testes
+manuais de front ficam para o final (rodada de ajustes). Desde 2026-12-04,
+Claude aplica as migrations (`db push --dry-run` e depois `db push --yes`).
 
 ## Como retomar em uma nova sessão
 
@@ -57,7 +54,7 @@ Etapa 4 (relatório + "Concluída a etapa 4/9") e aguardar autorização da Etap
 | 1 | Fundação e arquitetura | ✅ concluída (2026-12-04) | `etapa-1-fundacao` |
 | 2 | Usuário inicial superadministrador | ✅ concluída (2026-12-04) | `etapa-2-superadmin` |
 | 3 | Login, primeiro acesso, aviso do Beta, configurações básicas | ✅ concluída (2026-12-04) | `etapa-3-primeiro-acesso` |
-| 4 | Agenda + notificações internas | 🔄 4A publicada; 4B pronta no código | `etapa-4-agenda` |
+| 4 | Agenda + notificações internas | ✅ concluída e publicada | `etapa-4-agenda` → `main` |
 | 5 | Financeiro | ⬜ não iniciada | — |
 | 6 | Compras | ⬜ não iniciada | — |
 | 7 | Saúde (sem arquivos) | ⬜ não iniciada | — |
@@ -81,7 +78,7 @@ Legenda: ✅ concluída · 🔄 em andamento · ⏳ aguardando · ⬜ não inici
 | P7 | Renomear `.env` → `.env.local` | — | ⬜ opcional |
 | P8 | Aplicar a migration da Etapa 3 no remoto | Etapa 3 | ✅ aplicado (2026-12-04) |
 | P9 | Aplicar a migration da Etapa 4A | merge da 4A | ✅ aplicado (2026-12-04) — 3 tabelas existem e recusam anon |
-| P10 | Aplicar a migration da Etapa 4B (`npx supabase db push --remote`) e conferir o Cron | merge da 4B | ⬜ pendente |
+| P10 | Aplicar a migration da Etapa 4B (`npx supabase db push --remote`) e conferir o Cron | merge da 4B | ✅ aplicada por Claude; job `agenda-reminders` ativo (*/5) |
 
 ### Guia P1 — aplicar as migrations (≈10 min, no seu terminal)
 
@@ -195,7 +192,7 @@ CI no GitHub Actions.
       revalidando acesso
 - [x] 4B.5 Visão de calendário (mês) na Agenda
 - [x] 4B.6a Testes: 160 asserções SQL (23 novas) + 93 de frontend (7 novos)
-- [ ] 4B.6b (usuário) P10 + teste real de um lembrete; relatório; merge
+- [x] 4B.6b P10 aplicada, job no Cron verificado, anon bloqueado (401), merge na `main`. Teste manual de lembrete fica para a rodada final de ajustes
 
 ### Etapa 5 — Financeiro
 - [ ] Migrations (centavos inteiros), cartões, parcelas (soma exata), contas recorrentes (horizonte finito) + RLS
@@ -228,7 +225,7 @@ CI no GitHub Actions.
 
 | Data | Etapa | O que foi feito | Onde parou |
 |---|---|---|---|
-| 2026-12-04 | 4B | Lembretes pessoais, motor no Supabase Cron, sino + central de notificações, calendário mensal; check verde | Aguardando P10 e teste real de lembrete |
+| 2026-12-04 | 4B | Lembretes pessoais, motor no Supabase Cron, sino + central de notificações, calendário mensal; check verde | P10 aplicada; Cron ativo; `main` publicada → Etapa 4 concluída |
 | 2026-12-04 | 4A | Agenda completa no código (banco + telas + testes); check verde | Aguardando P9 (migration remota) e validação; depois merge e 4B |
 | 2026-12-04 | P4/P5/P6 | `main` atualizada (Etapas 1–3); zip ignorado; hospedagem decidida: Cloudflare Pages; `_headers` com CSP validado no build de produção; guia `docs/DEPLOY-CLOUDFLARE.md` | App publicado no Cloudflare Pages e verificado; aguardando autorização da Etapa 4 |
 | 2026-12-04 | 3 | Migration de primeiro acesso + login, gate, aviso, configurações; migration aplicada; primeiro login real do superadmin verificado no banco | Etapa 3 concluída; aguardando autorização da Etapa 4 |
